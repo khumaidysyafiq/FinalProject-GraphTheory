@@ -19,45 +19,47 @@
 
 ### Problem Statement
 
-In modern dating pools—especially under **hypergamy** (where participants set high minimum partner standards $\theta$)—attraction concentrates heavily onto the same 1–2 top-rated individuals. Even when the number of men and women is equal ($|A| = |B| = 6$), a **perfect 1-to-1 matching becomes mathematically impossible** because one popular person can only match with one partner, leaving everyone else competing for the same vertex and guaranteed to remain single.
+In dating pools with high standards (hypergamy), most people end up interested in the same 1 or 2 top-rated individuals. Even when there are 6 guys and 6 girls, a full 1-to-1 matching becomes impossible because one popular person can only date one partner. Everyone else competes for the same person and gets stuck single.
 
-This project models that phenomenon as an interactive offline dating game—**Cafe Matchmaker**—backed by a live Graph Theory engine:
+We built **Cafe Matchmaker**, an offline dating game that turns this graph theory problem into something you can actually play and fix:
 
-- **Start State (Broken Graph):** High standards break **Hall's Marriage Theorem** ($|N(S)| < |S|$), producing a high **Loneliness Deficit** ($\delta(G) = 5$) and only `1 / 6` possible couples.
-- **Player Objective:** Within a limited budget of **Cafe Days** (`8` days in default Hypergamy mode), switch between struggling singles, read each partner's hobbies to choose the right date conversation, improve ratings and word-of-mouth reputations across friend circles, and spread compatibility evenly across the café until **`6 / 6` couples** are matched and **`δ(G) = 0`**.
+- **Starting state:** High standards break **Hall's Marriage Theorem** ($|N(S)| < |S|$). Only `1 / 6` couples can be formed, leaving a **Loneliness Deficit** of $\delta(G) = 5$.
+- **Goal:** You have `8` Cafe Days (in default Hypergamy mode) to switch between unmatched singles, take them on dates, read their partner's hobbies to pick the right conversation topic, and build up their ratings and reputation with friends. Once attraction spreads out across the cafe, you reach `6 / 6` couples and `δ(G) = 0`.
 
 ---
 
 ### Data Explanation
 
-All character profiles are populated from the **Columbia University Speed Dating Dataset** (`data/Speed_Dating_Data.csv`, **551 real participants across 21 waves**), parsed by `engine/characters.py` and loaded into `engine/cafe_engine.py`:
+Every character in the game comes from a real participant in the **Columbia University Speed Dating Dataset** (`data/Speed_Dating_Data.csv`, 551 participants across 21 waves). The CSV is parsed in `engine/characters.py` and loaded into `engine/cafe_engine.py`.
 
-| Game Attribute | CSV Source Column(s) | Description |
+| Attribute in Game | Source in CSV | What It Means |
 | --- | --- | --- |
-| Identity & Grouping | `wave`, `iid`, `gender`, `age`, `field`, `career` | Real speed-dating session (Waves 1–21), participant ID, age, academic major, and career. |
-| **Attr** (`1–10`) | Average of `attr_o` | Mean attractiveness score received across all speed-dating partners. |
-| **Intel** (`1–10`) | Average of `intel_o` | Mean intelligence score received across all partners. |
-| **Fun** (`1–10`) | Average of `fun_o` | Mean fun/charm score received across all partners. |
-| **Base Rating** | `(Attr + Intel + Fun) / 3` | Starting 1–10 rating (dataset mean `6.68`, min `4.23`, max `8.43`; mean `attr_o = 6.20`). |
-| **Hobbies** | Top 2–3 of 17 interest columns | Highest-rated interests from `sports`, `tvsports`, `exercise`, `dining`, `museums`, `art`, `hiking`, `gaming`, `clubbing`, `reading`, `tv`, `theater`, `movies`, `concerts`, `music`, `shopping`, `yoga`. |
-| **Popularity (VIP)** | `dec_o` → `likes_received` | Participants receiving the most "Yes" votes become the top **VIP Stars**. |
-| **Minimum Standard (θ)** | `dec` → `accept_rate` & `pickiness` | Real-life selectivity (`pickiness = 1 - accept_rate`) mapped onto the `1–10` scale. |
+| Identity | `wave`, `iid`, `gender`, `age`, `field`, `career` | Real session wave (1 to 21), participant ID, age, major, and career. |
+| **Attr** (`1-10`) | Average of `attr_o` | Average attractiveness score received from all speed-dating partners. |
+| **Intel** (`1-10`) | Average of `intel_o` | Average intelligence score received from all partners. |
+| **Fun** (`1-10`) | Average of `fun_o` | Average fun score received from all partners. |
+| **Base Rating** | `(Attr + Intel + Fun) / 3` | Starting 1 to 10 score (dataset average is `6.68`, range `4.23` to `8.43`). |
+| **Hobbies** | Top 2-3 of 17 interest columns | Highest-rated interests from `sports`, `tvsports`, `exercise`, `dining`, `museums`, `art`, `hiking`, `gaming`, `clubbing`, `reading`, `tv`, `theater`, `movies`, `concerts`, `music`, `shopping`, and `yoga`. |
+| **VIP Status** | `dec_o` (`likes_received`) | Participants who received the most "Yes" votes become the top VIPs. |
+| **Minimum Standard (θ)** | `dec` (`accept_rate`, `pickiness`) | How picky they were in real life (`pickiness = 1 - accept_rate`), scaled to `1-10`. |
 
-*(Because the Columbia dataset is anonymized, first names, 2D comic sprites, and 2-friend social circles are assigned by the game engine.)*
+Because the Columbia dataset is anonymous, first names, 2D character sprites, and 2-friend cafe circles are assigned by the game.
 
-#### Rating & Threshold Formulas
+#### How Ratings and Standards Are Calculated
 
-**1. Base Rating**
+**1. Starting Base Rating**
+
+Each participant's base rating is the average of the Attractiveness, Intelligence, and Fun scores their real partners gave them:
 
 ```math
 \text{Base Rating} = \frac{\text{Attr} + \text{Intel} + \text{Fun}}{3}
 ```
 
-**2. Live Rating & Effective Standing**
+For example, Wave 14 participant `IID #368` has `Attr = 6.4`, `Intel = 7.5`, and `Fun = 7.5`, which gives a base rating of `7.13`.
 
-```math
-\text{Live Rating}(A) = \text{clamp}_{1.0, 10.0}\big(\text{Base Rating}(A) + \text{Date Deltas}\big)
-```
+**2. Live Rating and Effective Standing**
+
+Going on dates changes a character's live rating (clamped between `1.0` and `10.0`). When checking if Guy $A$ is good enough for Girl $B$, we also add shared hobbies (`+0.45` each) and any testimony or friend ripple modifiers:
 
 ```math
 \text{Effective Standing}(A \to B) = \text{Live Rating}(A) + 0.45 \times (\text{Shared Hobbies}) + \text{Testimony / Friend Ripple}
@@ -65,71 +67,70 @@ All character profiles are populated from the **Columbia University Speed Dating
 
 **3. Minimum Standard (θ)**
 
+In the CSV, participants voted Yes (`dec = 1`) or No (`dec = 0`) on their dates. We turn their real pickiness into a minimum rating standard $\theta$:
+
 ```math
 \text{Pickiness} = 1 - \frac{\text{Yes Votes Given}}{\text{Total Dates}}, \qquad \theta = 6.2 + (\text{Pickiness} \times 1.6) + \text{Mode Shift}
 ```
 
-- `6.2` is the baseline floor aligned with the dataset's actual `attr_o` mean (`6.20` across 551 participants).
-- **Mode Shift** controls the scenario difficulty:
-  - **Hypergamy (default):** Girls `+0.55` (clamped `7.2–7.9`), regular guys `-0.65` (capped `≤ 6.2`), top VIP `m1` fixed at `5.5` so `m1` connects to all 6 girls at Day 1 (`1 / 6` couples, `δ(G) = 5`).
-  - **Reverse Hypergamy:** Guys `+0.55`, Girls `-0.55` (play as the struggling girls).
-  - **High-Standards Chaos:** Guys `+0.45`, Girls `+0.55` (`10`-day budget).
+- We start from `6.2` because the dataset's actual average attractiveness (`attr_o`) across all 551 people is `6.20`.
+- **Mode Shift** adjusts the starting scenario:
+  - **Hypergamy (default):** Girls get `+0.55` (clamped to `7.2-7.9`), regular guys get `-0.65` (capped at `6.2`), and the top VIP guy `m1` has `θ = 5.5` so he connects to all 6 girls on Day 1 (`1 / 6` couples, `δ(G) = 5`).
+  - **Reverse Hypergamy:** Guys get `+0.55` and girls get `-0.55`, so you play as the struggling girls instead.
+  - **High-Standards Chaos:** Guys get `+0.45` and girls get `+0.55` with a `10`-day budget.
 
 ---
 
 ### How the Graph is Implemented
 
-The café is modeled as an undirected **weighted bipartite graph** $G = (A \cup B, E)$ in `engine/cafe_engine.py`, where Group $A$ consists of 6 Guys (`m1..m6`, sorted highest → lowest rating) and Group $B$ consists of 6 Girls (`w1..w6`, sorted highest → lowest rating).
+The cafe is represented as a **weighted bipartite graph** $G = (A \cup B, E)$ in `engine/cafe_engine.py`, with 6 Guys on the left (Group $A$, sorted highest to lowest) and 6 Girls on the right (Group $B$, sorted highest to lowest).
 
-#### 1. Edge Construction (Mutual Threshold Condition)
+#### 1. Valid Match Edges
 
-An edge $(i, j) \in E$ exists between Guy $i \in A$ and Girl $j \in B$ if and only if **both** sides satisfy each other's minimum standard:
+A gray line connects Guy $i$ and Girl $j$ only when **both** meet each other's minimum standard:
 
 ```math
-\text{Effective Standing}(i \to j) \ge \theta_j \quad \land \quad \text{Effective Standing}(j \to i) \ge \theta_i
+\text{Effective Standing}(i \to j) \ge \theta_j \quad \text{and} \quad \text{Effective Standing}(j \to i) \ge \theta_i
 ```
 
-Each valid edge carries a compatibility weight:
+Each valid edge also gets a compatibility weight based on both ratings and shared hobbies:
 
 ```math
 w(i, j) = \frac{\text{Effective Standing}(i \to j) + \text{Effective Standing}(j \to i)}{2} + 0.6 \times (\text{Shared Hobbies})
 ```
 
-#### 2. Hall's Marriage Theorem & Loneliness Deficit (`compute_hall_deficiency`)
+#### 2. Hall's Marriage Theorem and Loneliness Deficit (`compute_hall_deficiency`)
 
-Evaluates every non-empty subset $S \subseteq A$ (exact bitmask search over $2^6 - 1 = 63$ subsets) to compute:
+This checks **why** everyone cannot be matched yet. The engine tests all non-empty subsets $S \subseteq A$ ($2^6 - 1 = 63$ subsets) to find the exact deficiency:
 
 ```math
 \delta(G) = \max_{S \subseteq A} \big(|S| - |N(S)|\big)
 ```
 
-- If $\delta(G) > 0$, Hall's Condition is **violated**, at least $\delta(G)$ people are mathematically guaranteed to stay single, and the witness bottleneck set $S^*$ is highlighted in red on the live SVG Match Map.
-- If $\delta(G) = 0$, Hall's Condition is **satisfied** and a full `6 / 6` perfect matching exists.
+- If $\delta(G) > 0$, Hall's Condition is violated and at least $\delta(G)$ people are guaranteed to stay single. Those bottleneck nodes are highlighted in red on the Match map.
+- If $\delta(G) = 0$, Hall's Condition is satisfied and all 6 couples can be matched.
 
-#### 3. Ford–Fulkerson Max-Flow (`ford_fulkerson_matching`, Edmonds–Karp BFS)
+#### 3. Ford-Fulkerson Max-Flow (`ford_fulkerson_matching`)
 
-Finds the **maximum number of couples** (`0/6` → `6/6`):
+This answers: **"How many couples can we make?"** (Quantity).
 
-- Constructs a directed unit-capacity flow network: `SOURCE → Group A (cap 1) → Group B (cap 1 for valid edges) → SINK (cap 1)`.
-- Repeatedly runs BFS to find shortest augmenting paths and updates residual capacities until no augmenting path remains.
-- By König's / Hall's Theorem, $\text{max\_flow} = |A| - \delta(G)$.
+We add a `SOURCE` connected to all 6 Guys (capacity `1`), connect Guys to compatible Girls (capacity `1`), and connect all 6 Girls to a `SINK` (capacity `1`). Using Edmonds-Karp BFS augmenting paths, the max flow gives the exact maximum number of couples (`0/6` to `6/6`), which always equals `6 - δ(G)`.
 
-#### 4. Hungarian Algorithm (`hungarian_max_weight_matching`, Kuhn–Munkres O(n³))
+#### 4. Hungarian Algorithm (`hungarian_max_weight_matching`)
 
-Finds the **highest-quality set of 1-to-1 couples** across the entire café:
+This answers: **"Which specific couples give the best total compatibility?"** (Quality).
 
-- Builds an $n \times n$ profit/cost matrix where valid edges receive `BIG_M + w(i, j) * 100` (guaranteeing maximum matching cardinality first, then maximum total compatibility score).
-- Solves the optimal assignment using dual potentials $(u, v)$ and powers the **Hungarian score** plus the toggleable **Ford–Fulkerson ↔ Hungarian** edge overlay in `static/cafe_game.html`.
+Using the $O(n^3)$ Kuhn-Munkres algorithm on an $n \times n$ matrix (prioritizing maximum couple count first, then highest total compatibility weight $w(i, j)$), it computes the **Hungarian score**. Players can toggle between **Ford-Fulkerson** and **Hungarian** on the Match map to compare the green matched pairs.
 
 #### 5. Testimony Ripple Effect
 
-Each date updates the active character's `rating_delta`, direct `pair_modifiers[partner_id]`, and propagates word-of-mouth `friend_ripple` (`+0.35` on a hobby-matched date, `-0.35` to `-0.60` on a mismatched or cocky date) to every character in `partner.friends`, immediately re-evaluating all three graph algorithms.
+After every date, the active character's rating and chemistry with that partner update. Word-of-mouth also ripples to everyone in the partner's friend circle (`+0.35` for a great hobby-matched date, or `-0.35` to `-0.60` for a bad date), and the whole graph recalculates right away.
 
 ---
 
 ### How to Install / Run
 
-No external `pip` or `npm` packages are required—the entire project runs offline using **Python 3** standard library only (`http.server`, `csv`, `json`, `collections`).
+This project runs completely offline using only the **Python 3 standard library** (`http.server`, `csv`, `json`, `collections`). No `pip` or `npm` packages are needed.
 
 #### 1. Clone the repository
 
@@ -138,23 +139,23 @@ git clone https://github.com/khumaidysyafiq/FinalProject-GraphTheory.git
 cd FinalProject-GraphTheory
 ```
 
-#### 2. Start the local server
+#### 2. Run the server
 
 ```bash
 python app.py
 ```
 
-#### 3. Play in your browser
+#### 3. Open in your browser
 
-Open **http://127.0.0.1:8000/**
+Go to **http://127.0.0.1:8000/**
 
-| Route | Description |
+| Route | Page |
 | --- | --- |
-| `/` | **Cafe Matchmaker** — split-screen café dating game & live Match Map dashboard |
-| `/roster` | **Columbia Speed Dating Roster** — inspect all 21 waves and participant stats |
-| `/animations` | **Animation Preview** — walk/sit sprite studio |
+| `/` | **Cafe Matchmaker** (main split-screen game and live Match map) |
+| `/roster` | **Columbia Roster** (browse all 21 waves from the CSV) |
+| `/animations` | **Animation Studio** (preview character walk and sit sprites) |
 
-#### Quick Engine Verification (CLI)
+To test the graph engine directly in the terminal:
 
 ```bash
 python -m engine.cafe_engine
@@ -164,38 +165,38 @@ python -m engine.cafe_engine
 
 ### Sample Cases
 
-#### Case 1 — Day 1 Hypergamy Bottleneck (Hall's Condition Violated)
+#### Case 1: Day 1 Hypergamy Bottleneck (Hall Violated)
 
-- **Setup (Columbia Wave 13):** Top VIP Guy `Max` (`m1`, rating `8.6`, `θ = 5.5`) connects to all 6 girls (`Luna`, `Ruby`, `Noa`, `Ava`, `Chloe`, `Iris` with `θ = 7.6–7.9`). Regular guys `m2..m6` (`Sam 6.4`, `Ethan 6.2`, `Liam 6.3`, `Leo 6.0`, `Kai 5.7`) fall below all 6 girls' thresholds.
-- **Graph Output:**
-  - Valid edges: `6` (all radiating from `m1`)
-  - **Ford–Fulkerson:** `1 / 6 couples`
-  - **Hall's Check:** Violated (`S* = {m2, m3, m4, m5, m6}`, `|S*| = 5`, `|N(S*)| = 0`)
+- **Setup (Columbia Wave 13):** The top VIP guy `Max` (`m1`, rating `8.6`, `θ = 5.5`) connects to all 6 girls (`θ = 7.6` to `7.9`). The other 5 guys (`Sam 6.4`, `Ethan 6.2`, `Liam 6.3`, `Leo 6.0`, `Kai 5.7`) are below every girl's standard.
+- **Result:**
+  - Valid edges: `6` (all going to `m1`)
+  - **Ford-Fulkerson:** `1 / 6 couples`
+  - **Hall's Check:** Violated (`5` guys have `0` valid partners)
   - **Loneliness Deficit:** `δ(G) = 5` (5 people guaranteed single)
 
-#### Case 2 — Positive Hobby-Matched Date + Friend Ripple
+#### Case 2: Good Hobby-Matched Date + Positive Friend Ripple
 
-- **Action:** Player switches to `Leo` (`6.3`, hobbies: `Hiking, Music, Coffee`) and invites `Ava` (`8.1`, `θ = 7.7`, hobbies: `Music, Hiking, Coffee`, friends: `Chloe, Nora`). Reading Ava's hobbies, the player picks **"Trade Live Gig Playlists"** (`hobby_match`).
-- **Calculation:**
-  - `Leo` rating: `6.3 → 7.3` (`+1.0`), direct chemistry `+0.6`, positive ripple `+0.35` to `Chloe` and `Nora`.
-  - Effective standing toward `Ava`: `7.3 + 0.45 × 3 + 0.6 = 9.25 ≥ 7.7` → new valid edges appear.
-- **Graph Output:**
-  - **Ford–Fulkerson:** rises from `2 / 6` → `3 / 6 couples`
-  - **Loneliness Deficit:** drops from `δ(G) = 4` → `δ(G) = 3`
-  - **Hungarian Score:** rises from `20.4 pts` → `31.4 pts`
+- **Action:** Switch to `Leo` (`6.3`, hobbies: `Hiking, Music, Coffee`) and date `Ava` (`8.1`, `θ = 7.7`, hobbies: `Music, Hiking, Coffee`, friends: `Chloe, Nora`). Pick **"Trade Live Gig Playlists"** because Music matches her hobbies.
+- **What happens:**
+  - `Leo` climbs from `6.3` to `7.3` (`+1.0`), gets `+0.6` direct chemistry, and `+0.35` positive ripple to `Chloe` and `Nora`.
+  - His effective standing with `Ava` becomes `7.3 + (0.45 × 3) + 0.6 = 9.25 >= 7.7`, unlocking new match lines.
+- **Result:**
+  - **Ford-Fulkerson:** `2 / 6` goes up to `3 / 6 couples`
+  - **Loneliness Deficit:** `δ(G)` drops from `4` to `3`
+  - **Hungarian Score:** increases from `20.4 pts` to `31.4 pts`
 
-#### Case 3 — Negative Date & Testimony Ripple Effect
+#### Case 3: Bad Date + Negative Friend Ripple
 
-- **Action:** Player controls `Kai` (`5.2`) dating `Clara` (`6.9`, `θ = 7.1`, friends: `Nora, Ruby`) and picks **"Impress With Status & Take a Call"** (`bold_flex` trap).
-- **Calculation:**
-  - `Kai` rating drops `5.2 → 4.4` (`-0.8`), direct chemistry `-0.95`, and negative word-of-mouth ripples `-0.60` to `Nora` and `Ruby`.
-  - `Kai` receives a negative testimony in his profile, making it harder to clear `Nora` and `Ruby`'s thresholds on future turns.
+- **Action:** Play `Kai` (`5.2`) dating `Clara` (`6.9`, `θ = 7.1`, friends: `Nora, Ruby`) and pick **"Impress With Status & Take a Call"**.
+- **What happens:**
+  - `Kai` drops from `5.2` to `4.4` (`-0.8`) and gets `-0.95` chemistry with `Clara`.
+  - Word-of-mouth ripples `-0.60` to `Nora` and `Ruby`, leaving a negative testimony on his profile and making them harder to match with later.
 
-#### Case 4 — Full Balanced Café (Victory: Hall's Condition Satisfied)
+#### Case 4: Full 6 / 6 Matching (Victory)
 
-- **Action:** Over 4–6 smart hobby-matched dates, the player switches through each unmatched single (`Leo`, `Sam`, `Owen`, `Kai`) as soon as they join the matching, avoiding duplicate dates (`1 date per pair`) and staying within the `8`-day budget.
-- **Graph Output:**
-  - **Ford–Fulkerson:** `6 / 6 couples`
-  - **Hungarian Algorithm:** `6 couples` (e.g., `63.1 pts` optimal compatibility score)
-  - **Hall's Check:** Satisfied (`|N(S)| ≥ |S|` for all $S \subseteq A$)
+- **Action:** Over 4 to 6 smart hobby-matched dates, switch to each unmatched single (`Leo`, `Sam`, `Owen`, `Kai`) as soon as they get a green line so you do not waste any of your `8` Cafe Days (each pair can only date once).
+- **Result:**
+  - **Ford-Fulkerson:** `6 / 6 couples`
+  - **Hungarian Algorithm:** `6 couples` (e.g., `63.1 pts` total compatibility score)
+  - **Hall's Check:** Satisfied (`|N(S)| >= |S|` for every subset)
   - **Loneliness Deficit:** `δ(G) = 0` (0 people guaranteed single)
