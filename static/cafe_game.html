@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cafe Matchmaker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --paper: #fffdf8;
+      --paper-warm: #faf4e8;
+      --ink: #161614;
+      --muted: #5d584e;
+      --line: #161614;
+      --line-soft: #e2d8c5;
+      --accent: #c85a2b;
+      --accent-soft: #fdebe2;
+      --green: #15803d;
+      --green-bright: #16a34a;
+      --green-bg: #ecfdf3;
+      --green-border: #86efac;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fca5a5;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --pink: #be185d;
+      --pink-bg: #fdf2f8;
+      --shadow: 3px 3px 0 #161614;
+      --shadow-sm: 2px 2px 0 #161614;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.4;
+    }
+
+    h1, h2, h3, .display, .num {
+      font-family: "Space Grotesk", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---- Sticky Topbar ---- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      background: var(--paper);
+      border-bottom: 2px solid var(--line);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      background: var(--paper-warm);
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-badge.goal-met {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .pill-badge.warn {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .pill-badge.danger {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .mission-bar {
+      background: #fff9eb;
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .clue-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: var(--paper-warm);
+      border: 1.5px solid var(--line-soft);
+      font-size: 12px;
+    }
+
+    .locked-notice {
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px dashed var(--line-soft);
+      background: var(--paper-warm);
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mode-select {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--line);
+      background: var(--paper-warm);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, background 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); background: var(--paper-warm); }
+    .btn:active { transform: translate(1px, 1px); box-shadow: none; }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.primary:hover { background: #b34d22; }
+    .btn.success { background: var(--green-bright); color: #fff; }
+    .btn.success:hover { background: var(--green); }
+
+    /* ---- Split-Screen Main Workspace ---- */
+    .workspace {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(360px, 0.96fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 11px 14px;
+      border-bottom: 2px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--paper-warm);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .right-col {
+      position: sticky;
+      top: 72px;
+    }
+
+    @media (max-width: 1080px) {
+      .right-col { position: static; }
+    }
+
+    /* ---- Character Switcher Strip ---- */
+    .switcher-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .switcher-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .char-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px 3px 4px;
+      border-radius: 999px;
+      border: 2px solid var(--line-soft);
+      background: var(--paper);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.12s ease;
+    }
+
+    .char-chip:hover {
+      border-color: var(--line);
+      background: var(--paper-warm);
+    }
+
+    .char-chip.active {
+      border-color: var(--line);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .char-chip.matched:not(.active) {
+      border-color: var(--green-border);
+      background: var(--green-bg);
+    }
+
+    .char-chip.struggling:not(.active) {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+
+    .chip-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top center;
+      background: #efe6d5;
+      border: 1.5px solid var(--line);
+    }
+
+    .chip-rating {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(22, 22, 20, 0.09);
+    }
+
+    .char-chip.active .chip-rating {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* ---- Standard Reached Banner ---- */
+    .switch-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius);
+      border: 2px solid var(--green);
+      background: var(--green-bg);
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .switch-banner.show { display: flex; }
+
+    .switch-banner-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #14532d;
+    }
+
+    /* ---- Cozy Illustrated Cafe Stage ---- */
+    .stage-shell {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      aspect-ratio: 1376 / 768;
+      border-radius: var(--radius);
+      border: 2px solid var(--line);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: #e9cfa8;
+    }
+
+    .stage-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 1;
+      user-select: none;
+    }
+
+    .stage-fg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .stage-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .stage-pill {
+      background: rgba(255, 253, 248, 0.94);
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-actor {
+      position: absolute;
+      z-index: 3;
+      bottom: 18.5%;
+      height: 36.5%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      pointer-events: none;
+    }
+
+    .stage-actor.left-seat {
+      left: 42.2%;
+    }
+
+    .stage-actor.right-seat {
+      left: 57.8%;
+    }
+
+    .pose-flip {
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .pose-flip.flipped {
+      transform: scaleX(-1);
+    }
+
+    .stage-actor img {
+      height: 100%;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 3px rgba(22, 22, 20, 0.2));
+      animation: gentleBob 2.8s ease-in-out infinite;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage-actor img { animation: none; }
+    }
+
+    .seat-nametag {
+      position: absolute;
+      bottom: -8px;
+      z-index: 6;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 var(--line);
+    }
+
+    .seat-nametag.active-tag {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Speech Bubble & Floating Delta */
+    .speech-bubble {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      max-width: 56%;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .speech-bubble {
+        top: 46px;
+        max-width: 90%;
+        font-size: 11px;
+        padding: 5px 9px;
+      }
+      .stage-actor img { max-height: 125px; }
+    }
+
+    .speech-bubble.show { display: block; animation: popIn 0.2s ease-out; }
+    .speech-bubble.positive { border-color: var(--green); background: var(--green-bg); color: #14532d; }
+    .speech-bubble.negative { border-color: var(--red); background: var(--red-bg); color: #7f1d1d; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translate(-50%, 6px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .delta-float {
+      position: absolute;
+      left: 11%;
+      top: 48%;
+      z-index: 15;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .delta-float.animate-up {
+      opacity: 1;
+      animation: floatDelta 1.3s ease-out forwards;
+    }
+
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+      20% { opacity: 1; transform: translateY(-6px) scale(1.06); }
+      80% { opacity: 1; transform: translateY(-28px) scale(1); }
+      100% { opacity: 0; transform: translateY(-42px) scale(0.96); }
+    }
+
+    /* ---- Date Action Cards ---- */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .actions-grid { grid-template-columns: 1fr; }
+    }
+
+    .action-card {
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .action-card:hover {
+      transform: translate(-1px, -1px);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .action-card:active { transform: translate(1px, 1px); box-shadow: none; }
+
+    .action-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .action-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    /* ---- Lower Deck: Active Profile + Partner Picker ---- */
+    .lower-deck {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .lower-deck { grid-template-columns: 1fr; }
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .profile-portrait {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--paper-warm);
+      object-fit: cover;
+      object-position: top center;
+      flex-shrink: 0;
+    }
+
+    .rating-big {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: #e9e0d0;
+      border: 1.5px solid var(--line);
+      overflow: hidden;
+      margin: 6px 0 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.met { background: var(--green-bright); }
+
+    .standard-marker {
+      position: absolute;
+      left: 70%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--line);
+    }
+
+    .stat-rows {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .stat-box {
+      background: var(--paper-warm);
+      border: 1.5px solid var(--line-soft);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--paper-warm);
+      border: 1.5px solid var(--line-soft);
+    }
+
+    .tag.shared {
+      background: #dcfce7;
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .tag.friend {
+      background: var(--blue-bg);
+      border-color: #bfdbfe;
+      color: var(--blue);
+    }
+
+    .testimony-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 148px;
+      overflow-y: auto;
+    }
+
+    .testimony-item {
+      font-size: 12px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line-soft);
+      background: var(--paper-warm);
+    }
+
+    .testimony-item.positive {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .testimony-item.negative {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    /* ---- Partner Picker List ---- */
+    .partner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .partner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 2px solid var(--line-soft);
+      background: var(--paper);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .partner-row:hover {
+      border-color: var(--line);
+      background: var(--paper-warm);
+    }
+
+    .partner-row.selected {
+      border-color: var(--line);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .partner-row.compatible:not(.selected) {
+      border-color: var(--green-border);
+      background: #f6fef9;
+    }
+
+    .partner-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .partner-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      object-fit: cover;
+      object-position: top center;
+      background: #efe6d5;
+      flex-shrink: 0;
+    }
+
+    .partner-info {
+      min-width: 0;
+    }
+
+    .partner-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .partner-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .standing-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
+      white-space: nowrap;
+      border: 1.5px solid transparent;
+    }
+
+    .standing-pill.ok {
+      background: #dcfce7;
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .standing-pill.gap {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    /* ---- Right Sidebar: Live Match Map ---- */
+    .algo-toggle {
+      display: inline-flex;
+      border: 2px solid var(--line);
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    .algo-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .algo-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .graph-wrap {
+      width: 100%;
+      background: #fff;
+      border-radius: 10px;
+      border: 1.5px solid var(--line-soft);
+      padding: 8px 6px 4px;
+    }
+
+    #matchMapSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .graph-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    /* 3 Status & Results Cards (Matching Proposal Diagram) */
+    .status-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-box {
+      border-radius: 12px;
+      padding: 11px 13px;
+      border: 2px solid var(--line-soft);
+    }
+
+    .status-box.red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #7f1d1d;
+    }
+
+    .status-box.green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #14532d;
+    }
+
+    .status-box.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #78350f;
+    }
+
+    .status-box-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-box-desc {
+      font-size: 12.5px;
+      margin: 0;
+      line-height: 1.38;
+    }
+
+    .algo-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .metric-cell {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid var(--green-border);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #166534;
+    }
+
+    .metric-value {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #14532d;
+    }
+
+    /* Activity Log */
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 132px;
+      overflow-y: auto;
+    }
+
+    .log-list li {
+      font-size: 12px;
+      color: var(--muted);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--line-soft);
+    }
+
+    .log-list li:first-child {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Victory Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(22, 22, 20, 0.58);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.show { display: grid; }
+
+    .modal-card {
+      max-width: 460px;
+      width: 100%;
+      background: var(--paper);
+      border: 3px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 var(--line);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: var(--green);
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .modal-stat {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+      border-radius: 10px;
+      padding: 10px 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <h1 class="brand-title">Cafe Matchmaker</h1>
+        <p class="brand-sub" id="datasetSub">Columbia Speed Dating dataset</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <select class="mode-select" id="modeSelect" aria-label="Game scenario">
+        <option value="random" selected>Hypergamy (Columbia wave)</option>
+        <option value="reverse">Reverse hypergamy</option>
+        <option value="chaos">High-standards chaos</option>
+        <option value="classic">Classic demo cast</option>
+      </select>
+      <span class="pill-badge" id="dayBadge">Days left: 8 / 8</span>
+      <span class="pill-badge" id="couplesBadge">2 / 6 couples</span>
+      <button class="btn" id="sfxBtn" type="button" title="Toggle sound effects">Sound on</button>
+      <a class="btn" href="/roster">Roster</a>
+      <a class="btn" href="/animations">Animations</a>
+      <button class="btn primary" id="resetBtn" type="button">New game</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT MAIN AREA: THE CAFE GAME -->
+    <section class="left-col">
+      <div class="mission-bar" id="missionBar">
+        <span id="missionText">Loading...</span>
+        <button class="btn success" id="missionSwitchBtn" type="button" style="display:none;">Switch character</button>
+      </div>
+
+      <!-- Cast Switcher -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Switch character</h2>
+        </div>
+        <div class="card-body">
+          <div class="switcher-groups" id="castSwitcher"></div>
+        </div>
+      </div>
+
+      <!-- Auto Switch Prompt Banner -->
+      <div class="switch-banner" id="switchBanner" role="status">
+        <div class="switch-banner-text" id="switchBannerText"></div>
+        <button class="btn success" id="switchNextBtn" type="button">Switch character</button>
+      </div>
+
+      <!-- Cozy Illustrated Cafe Scene -->
+      <div class="stage-shell" id="cafeStage">
+        <img class="stage-bg" src="/static/backgrounds/bg_matchmaker_cafe.jpg" alt="Sunlit cozy cafe interior" />
+
+        <div class="stage-hud-top">
+          <div class="stage-pill" id="stageActiveHud">Playing: Leo (6.3)</div>
+          <div class="stage-pill" id="stagePartnerHud">Date: Ava (8.1)</div>
+        </div>
+
+        <div class="speech-bubble" id="speechBubble"></div>
+        <div class="delta-float" id="deltaFloat"></div>
+
+        <div class="stage-actor left-seat" id="leftSeat">
+          <div class="pose-flip" id="leftPoseFlip">
+            <img id="leftSeatImg" src="/static/sprites/anim/leo_sit.png" alt="Active character at cafe table" />
+          </div>
+          <span class="seat-nametag active-tag" id="leftSeatName">Leo · 6.3</span>
+        </div>
+
+        <div class="stage-actor right-seat" id="rightSeat">
+          <div class="pose-flip" id="rightPoseFlip">
+            <img id="rightSeatImg" src="/static/sprites/anim/ava_sit.png?v=2" alt="Date partner at cafe table" />
+          </div>
+          <span class="seat-nametag" id="rightSeatName">Ava · 8.1</span>
+        </div>
+
+        <img class="stage-fg" src="/static/backgrounds/cafe_tables_fg.png" alt="" />
+      </div>
+
+      <!-- Interactive Date Action Cards -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="dateActionsTitle">Date conversation</h2>
+          <span style="font-size: 12px; color: var(--muted);" id="sharedHobbyNote"></span>
+        </div>
+        <div class="card-body">
+          <div class="clue-strip" id="partnerClueStrip"></div>
+          <div class="actions-grid" id="dateActionsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Lower Deck: Active Character Profile + Partner Picker -->
+      <div class="lower-deck">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Active profile</h2>
+            <span style="font-size: 12px; color: var(--muted);" id="profileRole">Regular</span>
+          </div>
+          <div class="card-body" id="activeProfileBody"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="partnerPickerTitle">Choose a partner</h2>
+          </div>
+          <div class="card-body">
+            <div class="partner-list" id="partnerList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: MATCH MAP -->
+    <aside class="right-col">
+      <!-- Bipartite Graph Card -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Match map</h2>
+          <div class="algo-toggle" role="group" aria-label="Matching algorithm highlight">
+            <button class="algo-btn active" id="btnAlgoFF" type="button">Ford–Fulkerson</button>
+            <button class="algo-btn" id="btnAlgoHung" type="button">Hungarian</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="graph-wrap">
+            <svg id="matchMapSvg" viewBox="0 0 430 330" role="img" aria-label="Bipartite matching graph between 6 guys and 6 girls"></svg>
+          </div>
+          <div class="graph-legend">
+            <span><i class="legend-dot" style="background:#94a3b8;"></i>Valid match</span>
+            <span><i class="legend-dot" style="background:#16a34a; height:4px;"></i>Optimal couple</span>
+            <span><i class="legend-dot" style="background:#dc2626; height:4px;"></i>Hall bottleneck</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status & Results (3 Colored Cards) -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Graph status</h2>
+          <span style="font-size: 12px; color: var(--muted);" id="edgeCountBadge">5 valid edges</span>
+        </div>
+        <div class="card-body">
+          <div class="status-stack">
+            <div class="status-box red" id="hallCard">
+              <div class="status-box-title">
+                <span id="hallTitle">Hall's condition violated</span>
+              </div>
+              <p class="status-box-desc" id="hallDesc"></p>
+            </div>
+
+            <div class="status-box amber" id="deficitCard">
+              <div class="status-box-title">
+                <span id="deficitTitle">Deficiency δ(G) = 4</span>
+              </div>
+              <p class="status-box-desc" id="deficitDesc"></p>
+            </div>
+
+            <div class="status-box green" id="matchingCard">
+              <div class="status-box-title">
+                <span>Maximum matching</span>
+              </div>
+              <div class="algo-metrics">
+                <div class="metric-cell">
+                  <div class="metric-label">Ford–Fulkerson</div>
+                  <div class="metric-value" id="ffMetric">2 / 6 couples</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">Hungarian score</div>
+                  <div class="metric-value" id="hungMetric">20.4 pts</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Cafe Log -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Activity log</h2>
+        </div>
+        <div class="card-body">
+          <ul class="log-list" id="activityLog"></ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- End-of-Game Modal (Win or Out of Days) -->
+  <div class="modal-backdrop" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="modal-card">
+      <h2 id="victoryTitle">All 6 couples matched</h2>
+      <p style="font-size: 14px; color: var(--muted); margin: 0;" id="modalDesc">
+        Hall's Marriage Theorem is satisfied and deficiency <strong>δ(G) = 0</strong>.
+      </p>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <div class="stat-label">Days used</div>
+          <div class="stat-val" id="vicDays">1</div>
+        </div>
+        <div class="modal-stat">
+          <div class="stat-label">Ford–Fulkerson</div>
+          <div class="stat-val" id="vicCouples">6 / 6</div>
+        </div>
+        <div class="modal-stat">
+          <div class="stat-label">Hungarian</div>
+          <div class="stat-val" id="vicScore">0</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="btn" id="keepPlayingBtn" type="button">Inspect graph</button>
+        <button class="btn success" id="playAgainBtn" type="button">Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // All 12 seated sprites share the same bold comic art style and naturally face RIGHT
+    const SEATED_BY_SPRITE = {
+      "/static/sprites/man_star_0.png":   { src: "/static/sprites/anim/man_star_0_sit.png?v=2",  facing: "right" },
+      "/static/sprites/man_reg_0.png":    { src: "/static/sprites/anim/max_sit.png",             facing: "right" },
+      "/static/sprites/man_reg_1.png":    { src: "/static/sprites/anim/leo_sit.png",             facing: "right" },
+      "/static/sprites/man_reg_2.png":    { src: "/static/sprites/anim/sam_sit.png",             facing: "right" },
+      "/static/sprites/man_reg_3.png":    { src: "/static/sprites/anim/man_reg_3_sit.png?v=2",   facing: "right" },
+      "/static/sprites/man_reg_4.png":    { src: "/static/sprites/anim/man_reg_4_sit.png?v=2",   facing: "right" },
+      "/static/sprites/woman_star_0.png": { src: "/static/sprites/anim/chloe_sit.png",           facing: "right" },
+      "/static/sprites/woman_star_1.png": { src: "/static/sprites/anim/ava_sit.png?v=2",         facing: "right" },
+      "/static/sprites/woman_reg_0.png":  { src: "/static/sprites/anim/maya_sit.png",            facing: "right" },
+      "/static/sprites/woman_reg_1.png":  { src: "/static/sprites/anim/woman_reg_1_sit.png?v=2", facing: "right" },
+      "/static/sprites/woman_reg_2.png":  { src: "/static/sprites/anim/woman_reg_2_sit.png?v=2", facing: "right" },
+      "/static/sprites/woman_reg_3.png":  { src: "/static/sprites/anim/woman_reg_3_sit.png?v=2", facing: "right" },
+    };
+
+    let gameState = null;
+    let activePartnerId = null;
+    let currentChoices = [];
+    let highlightAlgo = "ff"; // "ff" | "hungarian"
+    let sfxEnabled = true;
+    let victoryShown = false;
+    let audioCtx = null;
+
+    function playSfx(type) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === "positive") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "negative") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(145, now + 0.2);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "victory") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.12, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.3);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.32);
+          });
+        }
+      } catch (_) {}
+    }
+
+    function byId(id) {
+      return gameState.characters.find(c => c.id === id);
+    }
+
+    function sharedHobbies(a, b) {
+      const s = new Set(a.hobbies || []);
+      return (b.hobbies || []).filter(h => s.has(h));
+    }
+
+    function effectiveStanding(actor, target) {
+      const hobbyBonus = 0.45 * sharedHobbies(actor, target).length;
+      const mod = Number((actor.pair_modifiers || {})[target.id] || 0);
+      return Math.max(1.0, Math.min(11.5, Number(actor.rating) + hobbyBonus + mod));
+    }
+
+    function pickDefaultPartner(actor) {
+      const opps = gameState.characters.filter(c => c.gender !== actor.gender);
+      // Prefer an opposite-gender partner with the most shared hobbies (and not yet matched if possible)
+      const matched = new Set(gameState.analysis.matched_ids || []);
+      opps.sort((a, b) => {
+        const scoreA = sharedHobbies(actor, a).length * 2 + (matched.has(a.id) ? 0 : 1);
+        const scoreB = sharedHobbies(actor, b).length * 2 + (matched.has(b.id) ? 0 : 1);
+        return scoreB - scoreA;
+      });
+      return opps[0] ? opps[0].id : null;
+    }
+
+    function findNextStruggling(excludeId) {
+      const matched = new Set(gameState.analysis.matched_ids || []);
+      const struggling = gameState.characters.filter(
+        c => c.id !== excludeId && (!matched.has(c.id) || c.rating < 7.0)
+      );
+      if (struggling.length === 0) return null;
+      // Prefer unmatched guys first (since guys start with the deficit), then lowest rating
+      struggling.sort((a, b) => {
+        const ua = matched.has(a.id) ? 1 : 0;
+        const ub = matched.has(b.id) ? 1 : 0;
+        if (ua !== ub) return ua - ub;
+        return a.rating - b.rating;
+      });
+      return struggling[0];
+    }
+
+    async function loadNewGame() {
+      const mode = document.getElementById("modeSelect")?.value || "random";
+      const res = await fetch(`/api/cafe/new?mode=${encodeURIComponent(mode)}`);
+      gameState = await res.json();
+      victoryShown = false;
+      document.getElementById("victoryModal").classList.remove("show");
+      document.getElementById("switchBanner").classList.remove("show");
+      document.getElementById("speechBubble").classList.remove("show");
+      const actor = byId(gameState.active_char_id);
+      activePartnerId = pickDefaultPartner(actor);
+      await fetchDateChoices();
+      renderAll();
+    }
+
+    async function fetchDateChoices() {
+      if (!gameState || !activePartnerId) return;
+      const res = await fetch("/api/cafe/choices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          state: gameState,
+          actor_id: gameState.active_char_id,
+          partner_id: activePartnerId,
+        }),
+      });
+      const data = await res.json();
+      currentChoices = data.choices || [];
+    }
+
+    async function switchActiveCharacter(charId) {
+      gameState.active_char_id = charId;
+      const actor = byId(charId);
+      activePartnerId = pickDefaultPartner(actor);
+      document.getElementById("switchBanner").classList.remove("show");
+      document.getElementById("speechBubble").classList.remove("show");
+      await fetchDateChoices();
+      renderAll();
+    }
+
+    async function selectPartner(partnerId) {
+      activePartnerId = partnerId;
+      document.getElementById("speechBubble").classList.remove("show");
+      await fetchDateChoices();
+      renderAll();
+    }
+
+    async function runDateChoice(choiceId) {
+      const actorId = gameState.active_char_id;
+      const partnerId = activePartnerId;
+      const res = await fetch("/api/cafe/date", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          state: gameState,
+          actor_id: actorId,
+          partner_id: partnerId,
+          choice_id: choiceId,
+        }),
+      });
+      const data = await res.json();
+      if (data.error) {
+        const bubble = document.getElementById("speechBubble");
+        bubble.className = "speech-bubble show negative";
+        bubble.textContent = data.error;
+        return;
+      }
+      gameState = data.state;
+      const out = data.outcome;
+      const sentiment = out.choice.sentiment;
+      playSfx(sentiment === "negative" ? "negative" : "positive");
+
+      // Show reaction speech bubble & floating rating delta
+      const partner = byId(partnerId);
+      const bubble = document.getElementById("speechBubble");
+      bubble.className = `speech-bubble show ${sentiment === "negative" ? "negative" : "positive"}`;
+      const rippleStr = out.rippled_friends.length
+        ? ` (${out.choice.friend_ripple > 0 ? "+" : ""}${out.choice.friend_ripple} ripple → ${out.rippled_friends.join(", ")})`
+        : "";
+      bubble.textContent = `${partner.name}: "${out.choice.reply}"${rippleStr}`;
+
+      const df = document.getElementById("deltaFloat");
+      const deltaVal = out.choice.rating_delta;
+      df.textContent = `${deltaVal > 0 ? "+" : ""}${deltaVal.toFixed(2).replace(/0$/, "")} Rating`;
+      df.style.background = deltaVal >= 0 ? "#dcfce7" : "#fee2e2";
+      df.style.color = deltaVal >= 0 ? "#15803d" : "#b91c1c";
+      df.classList.remove("animate-up");
+      void df.offsetWidth;
+      df.classList.add("animate-up");
+
+      // If active character reached café standard or joined matching, prompt switching
+      const actor = byId(actorId);
+      const nextStrug = findNextStruggling(actorId);
+      const banner = document.getElementById("switchBanner");
+      if (out.reached_standard && nextStrug && gameState.status === "playing") {
+        document.getElementById("switchBannerText").textContent =
+          `${actor.name} (${actor.rating.toFixed(1)}) is matched. Switch to ${nextStrug.name} (${nextStrug.rating.toFixed(1)}) next.`;
+        document.getElementById("switchNextBtn").textContent = `Switch to ${nextStrug.name}`;
+        document.getElementById("switchNextBtn").onclick = () => switchActiveCharacter(nextStrug.id);
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+
+      await fetchDateChoices();
+      renderAll();
+
+      // Check end-of-game (won or lost)
+      const ff = gameState.analysis.ford_fulkerson;
+      if (!victoryShown && (gameState.status === "won" || gameState.status === "lost")) {
+        victoryShown = true;
+        const won = gameState.status === "won";
+        playSfx(won ? "victory" : "negative");
+        const titleEl = document.getElementById("victoryTitle");
+        titleEl.textContent = won ? "All 6 couples matched" : "Out of days";
+        titleEl.style.color = won ? "var(--green)" : "var(--red)";
+        document.getElementById("modalDesc").innerHTML = won
+          ? `Hall's Marriage Theorem is satisfied and deficiency <strong>δ(G) = 0</strong>.`
+          : `Finished at <strong>${ff.max_couples} / ${ff.total_possible} couples</strong> with <strong>δ(G) = ${gameState.analysis.hall.deficiency}</strong> single.`;
+        document.getElementById("vicDays").textContent = `${gameState.day - 1} / ${gameState.max_days}`;
+        document.getElementById("vicCouples").textContent = `${ff.max_couples} / ${ff.total_possible}`;
+        document.getElementById("vicScore").textContent = `${gameState.analysis.hungarian.quality_score} pts`;
+        document.getElementById("victoryModal").classList.add("show");
+      }
+    }
+
+    function renderAll() {
+      const actor = byId(gameState.active_char_id);
+      const partner = byId(activePartnerId);
+      const an = gameState.analysis;
+      const ff = an.ford_fulkerson;
+
+      const subEl = document.getElementById("datasetSub");
+      subEl.textContent = gameState.dataset_wave
+        ? `Columbia Speed Dating, Wave ${gameState.dataset_wave}`
+        : `Classic demo cast`;
+
+      const dBadge = document.getElementById("dayBadge");
+      const left = gameState.days_left ?? 8;
+      const maxD = gameState.max_days ?? 8;
+      dBadge.textContent = `Days left: ${left} / ${maxD}`;
+      dBadge.className = "pill-badge" + (left <= 1 ? " danger" : (left <= 3 ? " warn" : ""));
+
+      const cBadge = document.getElementById("couplesBadge");
+      cBadge.textContent = `${ff.max_couples} / ${ff.total_possible} couples`;
+      cBadge.classList.toggle("goal-met", ff.max_couples === ff.total_possible);
+
+      renderMissionBar(actor, partner);
+      renderSwitcher(actor);
+      renderStage(actor, partner);
+      renderDateActions(actor, partner);
+      renderActiveProfile(actor, partner);
+      renderPartnerPicker(actor);
+      renderMatchMapSvg();
+      renderStatusCards();
+      renderLog();
+    }
+
+    function renderMissionBar(actor, partner) {
+      const matched = new Set(gameState.analysis.matched_ids || []);
+      const ff = gameState.analysis.ford_fulkerson;
+      const mText = document.getElementById("missionText");
+      const mBtn = document.getElementById("missionSwitchBtn");
+      const nextStrug = findNextStruggling(actor.id);
+
+      if (gameState.status === "won") {
+        mText.innerHTML = `All 6/6 couples matched. Hall's condition is satisfied (δ(G) = 0).`;
+        mBtn.style.display = "none";
+        return;
+      }
+      if (gameState.status === "lost") {
+        mText.innerHTML = `Out of days at ${ff.max_couples}/6 couples. Start a new game to try again.`;
+        mBtn.style.display = "none";
+        return;
+      }
+
+      if (matched.has(actor.id) && nextStrug) {
+        mText.innerHTML = `<strong>${actor.name}</strong> is matched. Switch to <strong>${nextStrug.name} (${nextStrug.rating.toFixed(1)})</strong> next.`;
+        mBtn.style.display = "inline-flex";
+        mBtn.textContent = `Switch to ${nextStrug.name}`;
+        mBtn.onclick = () => switchActiveCharacter(nextStrug.id);
+      } else {
+        const effA = effectiveStanding(actor, partner);
+        const gap = Math.max(0, partner.threshold - effA);
+        mText.innerHTML = `<strong>${actor.name}</strong> needs <strong>+${gap.toFixed(1)}</strong> to match ${partner.name} (θ ${partner.threshold.toFixed(1)}).`;
+        mBtn.style.display = "none";
+      }
+    }
+
+    function renderSwitcher(actor) {
+      const matched = new Set(gameState.analysis.matched_ids || []);
+      const guys = gameState.characters.filter(c => c.gender === "M");
+      const girls = gameState.characters.filter(c => c.gender === "F");
+
+      function makeRow(label, list) {
+        const chips = list.map(c => {
+          const isAct = c.id === actor.id;
+          const isMatch = matched.has(c.id);
+          const cls = isAct ? "active" : (isMatch ? "matched" : "struggling");
+          const mark = isMatch ? "✓" : "•";
+          return `<button class="char-chip ${cls}" type="button" data-char-id="${c.id}">
+            <img class="chip-avatar" src="${c.sprite}" alt="${c.name}" />
+            <span>${c.name}</span>
+            <span class="chip-rating">${c.rating.toFixed(1)} ${mark}</span>
+          </button>`;
+        }).join("");
+        return `<div class="switcher-row"><span class="group-label">${label}</span>${chips}</div>`;
+      }
+
+      const container = document.getElementById("castSwitcher");
+      container.innerHTML = makeRow("Guys", guys) + makeRow("Girls", girls);
+      container.querySelectorAll("[data-char-id]").forEach(btn => {
+        btn.addEventListener("click", () => switchActiveCharacter(btn.dataset.charId));
+      });
+    }
+
+    function renderStage(actor, partner) {
+      document.getElementById("stageActiveHud").textContent = `Playing: ${actor.name} (${actor.rating.toFixed(1)})`;
+      document.getElementById("stagePartnerHud").textContent = `Date: ${partner.name} (${partner.rating.toFixed(1)} · θ ${partner.threshold.toFixed(1)})`;
+
+      const leftImg = document.getElementById("leftSeatImg");
+      const rightImg = document.getElementById("rightSeatImg");
+      const leftFlip = document.getElementById("leftPoseFlip");
+      const rightFlip = document.getElementById("rightPoseFlip");
+
+      const leftPose = SEATED_BY_SPRITE[actor.sprite] || { src: actor.sprite, facing: "right" };
+      const rightPose = SEATED_BY_SPRITE[partner.sprite] || { src: partner.sprite, facing: "left" };
+
+      // Left seat MUST face RIGHT (toward center table); right seat MUST face LEFT (toward center table)
+      leftImg.src = leftPose.src;
+      leftImg.alt = actor.name;
+      leftFlip.classList.toggle("flipped", leftPose.facing === "left");
+
+      rightImg.src = rightPose.src;
+      rightImg.alt = partner.name;
+      rightFlip.classList.toggle("flipped", rightPose.facing === "right");
+
+      document.getElementById("leftSeatName").textContent = `${actor.name} · ${actor.rating.toFixed(1)}`;
+      document.getElementById("rightSeatName").textContent = `${partner.name} · ${partner.rating.toFixed(1)}`;
+    }
+
+    function renderDateActions(actor, partner) {
+      const overlap = sharedHobbies(actor, partner);
+      const alreadyDated = (actor.dated_partners || []).includes(partner.id);
+      const partnerFriends = (partner.friends || []).map(fid => byId(fid)?.name).filter(Boolean);
+
+      document.getElementById("dateActionsTitle").textContent = `Date with ${partner.name}`;
+      document.getElementById("sharedHobbyNote").textContent = overlap.length
+        ? `Shared: ${overlap.join(", ")} (+${(overlap.length * 0.45).toFixed(2)})`
+        : "";
+
+      document.getElementById("partnerClueStrip").innerHTML = `
+        <span><strong>${partner.name}'s hobbies:</strong> ${(partner.hobbies || []).map(h => `<span class="tag ${overlap.includes(h) ? 'shared' : ''}">${h}</span>`).join(" ")}</span>
+        <span style="color:var(--muted);"><strong>Friends:</strong> ${partnerFriends.join(", ") || "None"}</span>
+      `;
+
+      const grid = document.getElementById("dateActionsGrid");
+      if (gameState.status !== "playing") {
+        grid.innerHTML = `<div class="locked-notice" style="grid-column:1/-1;">Session ended. Start a new game to play again.</div>`;
+        return;
+      }
+
+      if (alreadyDated) {
+        const nextStrug = findNextStruggling(actor.id);
+        const hint = nextStrug
+          ? `Pick another partner or switch to <strong>${nextStrug.name}</strong>.`
+          : `Pick another partner below.`;
+        grid.innerHTML = `<div class="locked-notice" style="grid-column:1/-1;">${actor.name} already dated ${partner.name}. ${hint}</div>`;
+        return;
+      }
+
+      grid.innerHTML = currentChoices.map(ch => `
+        <button class="action-card" type="button" data-choice-id="${ch.id}">
+          <div class="action-top">
+            <span class="action-title">${ch.title}</span>
+          </div>
+          <div class="action-desc">${ch.desc}</div>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("[data-choice-id]").forEach(btn => {
+        btn.addEventListener("click", () => runDateChoice(btn.dataset.choiceId));
+      });
+    }
+
+    function renderActiveProfile(actor, partner) {
+      const dm = actor.dataset_meta;
+      document.getElementById("profileRole").textContent = dm
+        ? `Wave ${dm.wave} · IID #${dm.iid} · ${actor.job_title}`
+        : `${actor.job_title} · GPA ${actor.gpa_display}`;
+      const pct = Math.min(100, Math.round((actor.rating / 10) * 100));
+      const met = actor.rating >= 7.0;
+      const overlap = new Set(sharedHobbies(actor, partner));
+      const friends = (actor.friends || []).map(fid => byId(fid)?.name).filter(Boolean);
+
+      const datasetRow = dm
+        ? `<div style="font-size:11.5px; color:var(--blue); background:var(--blue-bg); border:1px solid #bfdbfe; border-radius:8px; padding:5px 8px; margin-bottom:8px;">
+             <strong>Columbia CSV (IID #${dm.iid}):</strong> ${actor.field || "Student"} · Age ${dm.age} · Received ${dm.likes_received}/${dm.dates_count} likes · Accept rate ${dm.accept_rate_pct}%
+           </div>`
+        : "";
+
+      const testimoniesHtml = (actor.testimonies && actor.testimonies.length)
+        ? actor.testimonies.map(t => {
+            const rip = t.rippled_to && t.rippled_to.length ? ` · Rippled to ${t.rippled_to.join(", ")}` : "";
+            return `<div class="testimony-item ${t.sentiment}">
+              <strong>${t.by}:</strong> "${t.text}"
+              <div style="font-size:11px; color:var(--muted); margin-top:2px;">${t.delta > 0 ? "+" : ""}${t.delta} rating${rip}</div>
+            </div>`;
+          }).join("")
+        : `<div class="testimony-item" style="color:var(--muted);">No testimonies yet. Complete a date to earn one.</div>`;
+
+      document.getElementById("activeProfileBody").innerHTML = `
+        <div class="profile-header">
+          <img class="profile-portrait" src="${actor.sprite}" alt="${actor.name}" />
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <strong style="font-size:16px;">${actor.name}</strong>
+              <span class="rating-big" style="color:${met ? 'var(--green)' : 'var(--accent)'};">${actor.rating.toFixed(1)}<span style="font-size:12px; color:var(--muted);">/10</span></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${met ? 'met' : ''}" style="width:${pct}%;"></div>
+              <div class="standard-marker" title="Cafe standard 7.0"></div>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between;">
+              <span>Base ${actor.base_rating.toFixed(1)} · θ ${actor.threshold.toFixed(1)}</span>
+              <span>${met ? "7.0+ standard met" : "Target 7.0"}</span>
+            </div>
+          </div>
+        </div>
+
+        ${datasetRow}
+
+        <div class="stat-rows">
+          <div class="stat-box"><div class="stat-label">${dm ? "Attr" : "Appearance"}</div><div class="stat-val">${actor.stats.appearance.toFixed(1)}</div></div>
+          <div class="stat-box"><div class="stat-label">${dm ? "Intel" : `GPA (${actor.gpa_display})`}</div><div class="stat-val">${actor.stats.gpa.toFixed(1)}</div></div>
+          <div class="stat-box"><div class="stat-label">${dm ? "Fun" : "Job"}</div><div class="stat-val">${actor.stats.job.toFixed(1)}</div></div>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11.5px; font-weight:700; color:var(--muted);">Hobbies</div>
+          <div class="tag-row">
+            ${actor.hobbies.map(h => `<span class="tag ${overlap.has(h) ? 'shared' : ''}">${h}</span>`).join("")}
+          </div>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11.5px; font-weight:700; color:var(--muted);">Friends</div>
+          <div class="tag-row">
+            ${friends.map(fn => `<span class="tag friend">${fn}</span>`).join("")}
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px; font-weight:700; color:var(--muted);">Testimonies</div>
+          <div class="testimony-list">${testimoniesHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderPartnerPicker(actor) {
+      const opps = gameState.characters.filter(c => c.gender !== actor.gender);
+      document.getElementById("partnerPickerTitle").textContent =
+        actor.gender === "M" ? "Choose a girl" : "Choose a guy";
+
+      const list = document.getElementById("partnerList");
+      list.innerHTML = opps.map(p => {
+        const effA = effectiveStanding(actor, p);
+        const effP = effectiveStanding(p, actor);
+        const ok = effA >= p.threshold && effP >= actor.threshold;
+        const overlap = sharedHobbies(actor, p);
+        const isSel = p.id === activePartnerId;
+        const gap = Math.max(0, p.threshold - effA);
+        const alreadyDated = (actor.dated_partners || []).includes(p.id);
+        const badgeText = alreadyDated ? "Dated" : (ok ? "Compatible" : `Needs +${gap.toFixed(1)}`);
+        return `<div class="partner-row ${isSel ? 'selected' : ''} ${ok ? 'compatible' : ''}" data-partner-id="${p.id}" role="button" tabindex="0">
+          <div class="partner-left">
+            <img class="partner-avatar" src="${p.sprite}" alt="${p.name}" />
+            <div class="partner-info">
+              <div class="partner-name">
+                <span>${p.name}</span>
+                <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${p.rating.toFixed(1)} · θ ${p.threshold.toFixed(1)}</span>
+              </div>
+              <div class="partner-sub">
+                ${overlap.length ? `Shared: ${overlap.join(", ")}` : p.hobbies.join(", ")}
+                · Your standing: <strong>${effA.toFixed(1)}</strong>
+              </div>
+            </div>
+          </div>
+          <span class="standing-pill ${ok ? 'ok' : 'gap'}">${badgeText}</span>
+        </div>`;
+      }).join("");
+
+      list.querySelectorAll("[data-partner-id]").forEach(row => {
+        row.addEventListener("click", () => selectPartner(row.dataset.partnerId));
+        row.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectPartner(row.dataset.partnerId);
+          }
+        });
+      });
+    }
+
+    function renderMatchMapSvg() {
+      const svg = document.getElementById("matchMapSvg");
+      const an = gameState.analysis;
+      const men = gameState.characters.filter(c => c.gender === "M");
+      const women = gameState.characters.filter(c => c.gender === "F");
+
+      const leftX = 112;
+      const rightX = 318;
+      const startY = 50;
+      const stepY = 48;
+
+      const pos = {};
+      men.forEach((m, i) => { pos[m.id] = { x: leftX, y: startY + i * stepY }; });
+      women.forEach((w, i) => { pos[w.id] = { x: rightX, y: startY + i * stepY }; });
+
+      const activePairs = highlightAlgo === "ff" ? an.ford_fulkerson.pairs : an.hungarian.pairs;
+      const optSet = new Set(activePairs.map(p => `${p.man_id}-${p.woman_id}`));
+      const witnessSet = new Set([...(an.hall.witness_men || []), ...(an.hall.witness_women || [])]);
+
+      let html = `
+        <text x="64" y="20" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="700" fill="#1d4ed8">Group A · Guys</text>
+        <text x="366" y="20" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="700" fill="#be185d">Group B · Girls</text>
+        <rect x="8" y="28" width="112" height="292" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+        <rect x="310" y="28" width="112" height="292" rx="14" fill="#fdf8fb" stroke="#f5d0e6" stroke-width="1.5" />
+      `;
+
+      // Valid non-optimal edges first
+      an.edges.forEach(e => {
+        const key = `${e.man_id}-${e.woman_id}`;
+        if (optSet.has(key)) return;
+        const p1 = pos[e.man_id];
+        const p2 = pos[e.woman_id];
+        html += `<line x1="${p1.x + 7}" y1="${p1.y}" x2="${p2.x - 7}" y2="${p2.y}" stroke="#94a3b8" stroke-width="1.7" stroke-opacity="0.7" />`;
+      });
+
+      // Optimal matching edges (bold emerald)
+      activePairs.forEach(p => {
+        const p1 = pos[p.man_id];
+        const p2 = pos[p.woman_id];
+        html += `<line x1="${p1.x + 7}" y1="${p1.y}" x2="${p2.x - 7}" y2="${p2.y}" stroke="#16a34a" stroke-width="3.6" stroke-linecap="round" />`;
+      });
+
+      // Guy nodes (left)
+      men.forEach(m => {
+        const { x, y } = pos[m.id];
+        const isAct = m.id === gameState.active_char_id;
+        const isWit = an.hall.violated && witnessSet.has(m.id);
+        const nodeColor = isWit ? "#dc2626" : (isAct ? "#c85a2b" : "#1d4ed8");
+        html += `
+          <g class="svg-node" data-node-id="${m.id}" style="cursor:pointer;">
+            <rect x="14" y="${y - 16}" width="92" height="32" rx="9" fill="${isAct ? '#fdebe2' : '#ffffff'}" stroke="${isWit ? '#dc2626' : (isAct ? '#c85a2b' : '#cbd5e1')}" stroke-width="${isAct || isWit ? '2' : '1.2'}" />
+            <text x="22" y="${y - 1}" font-family="Plus Jakarta Sans" font-size="11.5" font-weight="700" fill="#161614">${m.name}</text>
+            <text x="22" y="${y + 11}" font-family="Space Grotesk" font-size="10.5" font-weight="700" fill="${m.rating >= 7 ? '#15803d' : '#b45309'}">${m.rating.toFixed(1)} · θ${m.threshold.toFixed(1)}</text>
+            <circle cx="${x}" cy="${y}" r="5.5" fill="${nodeColor}" stroke="#161614" stroke-width="1.5" />
+          </g>
+        `;
+      });
+
+      // Girl nodes (right)
+      women.forEach(w => {
+        const { x, y } = pos[w.id];
+        const isAct = w.id === gameState.active_char_id;
+        const isSel = w.id === activePartnerId;
+        const isWit = an.hall.violated && witnessSet.has(w.id);
+        const nodeColor = isWit ? "#dc2626" : (isAct ? "#c85a2b" : "#be185d");
+        html += `
+          <g class="svg-node" data-node-id="${w.id}" style="cursor:pointer;">
+            <circle cx="${x}" cy="${y}" r="5.5" fill="${nodeColor}" stroke="#161614" stroke-width="1.5" />
+            <rect x="324" y="${y - 16}" width="92" height="32" rx="9" fill="${isAct ? '#fdebe2' : (isSel ? '#fffbeb' : '#ffffff')}" stroke="${isWit ? '#dc2626' : (isAct ? '#c85a2b' : '#e2d8c5')}" stroke-width="${isAct || isWit || isSel ? '2' : '1.2'}" />
+            <text x="332" y="${y - 1}" font-family="Plus Jakarta Sans" font-size="11.5" font-weight="700" fill="#161614">${w.name}</text>
+            <text x="332" y="${y + 11}" font-family="Space Grotesk" font-size="10.5" font-weight="700" fill="#64748b">${w.rating.toFixed(1)} · θ${w.threshold.toFixed(1)}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll("[data-node-id]").forEach(g => {
+        g.addEventListener("click", () => switchActiveCharacter(g.dataset.nodeId));
+      });
+    }
+
+    function renderStatusCards() {
+      const an = gameState.analysis;
+      const hall = an.hall;
+      const ff = an.ford_fulkerson;
+      const hung = an.hungarian;
+
+      document.getElementById("edgeCountBadge").textContent = `${an.edges.length} valid edges`;
+
+      const hallCard = document.getElementById("hallCard");
+      hallCard.className = `status-box ${hall.violated ? "red" : "green"}`;
+      document.getElementById("hallTitle").textContent = hall.violated
+        ? "Hall's condition violated"
+        : "Hall's condition satisfied";
+      document.getElementById("hallDesc").textContent = hall.summary;
+
+      const defCard = document.getElementById("deficitCard");
+      defCard.className = `status-box ${hall.deficiency > 0 ? "amber" : "green"}`;
+      document.getElementById("deficitTitle").textContent = `Deficiency δ(G) = ${hall.deficiency}`;
+      document.getElementById("deficitDesc").textContent = hall.deficiency > 0
+        ? `${hall.deficiency} ${hall.deficiency === 1 ? "person" : "people"} guaranteed single.`
+        : "0 people guaranteed single.";
+
+      document.getElementById("ffMetric").textContent = `${ff.max_couples} / ${ff.total_possible} couples`;
+      document.getElementById("hungMetric").textContent = `${hung.quality_score} pts`;
+    }
+
+    function renderLog() {
+      const ul = document.getElementById("activityLog");
+      ul.innerHTML = (gameState.log || []).map(item => `<li>${item}</li>`).join("");
+    }
+
+    // Event bindings
+    document.getElementById("btnAlgoFF").addEventListener("click", () => {
+      highlightAlgo = "ff";
+      document.getElementById("btnAlgoFF").classList.add("active");
+      document.getElementById("btnAlgoHung").classList.remove("active");
+      renderMatchMapSvg();
+    });
+
+    document.getElementById("btnAlgoHung").addEventListener("click", () => {
+      highlightAlgo = "hungarian";
+      document.getElementById("btnAlgoHung").classList.add("active");
+      document.getElementById("btnAlgoFF").classList.remove("active");
+      renderMatchMapSvg();
+    });
+
+    document.getElementById("sfxBtn").addEventListener("click", () => {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById("sfxBtn").textContent = sfxEnabled ? "Sound on" : "Sound off";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", loadNewGame);
+    document.getElementById("modeSelect").addEventListener("change", loadNewGame);
+    document.getElementById("playAgainBtn").addEventListener("click", loadNewGame);
+    document.getElementById("keepPlayingBtn").addEventListener("click", () => {
+      document.getElementById("victoryModal").classList.remove("show");
+    });
+
+    loadNewGame();
+  </script>
+</body>
+</html>

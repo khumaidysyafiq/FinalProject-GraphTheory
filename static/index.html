@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cast & Character Studio — Hypergamy Dating Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #FAF6F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3ECE1;
+      --ink: #141413;
+      --muted: #57534E;
+      --accent: #C94C38;
+      --gold: #F2B448;
+      --hairline: rgba(20, 20, 19, 0.12);
+
+      --text-heading: 1.125rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      font-size: var(--text-body);
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg-page);
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, h3 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    /* Compact single-line workspace header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 246, 240, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    /* Connected segmented control for filtering */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented label {
+      position: relative;
+      cursor: pointer;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 7px;
+      transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented input:checked + span {
+      color: var(--ink);
+    }
+
+    .segmented label:has(input:checked) {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 16px;
+    }
+
+    .section-head h2 {
+      font-size: var(--text-heading);
+      font-weight: 700;
+    }
+
+    .section-meta {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .specials-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 40px;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .char-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .char-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .char-card.vip-card {
+      border-color: #B45309;
+      box-shadow: 4px 4px 0 #B45309;
+    }
+
+    .char-card.vip-card:hover {
+      box-shadow: 6px 6px 0 #B45309;
+    }
+
+    /* Clean pure-white stage so sliced character sprites stand cleanly */
+    .sprite-stage {
+      position: relative;
+      width: 100%;
+      background: #FFFFFF;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px 12px 10px;
+      border-bottom: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    .sprite-stage.is-vip {
+      background: radial-gradient(circle at 50% 48%, #FEF3C7 0%, #FFFFFF 70%);
+    }
+
+    .vip-aura {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      top: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 180, 72, 0.42) 0%, rgba(242, 180, 72, 0) 72%);
+      pointer-events: none;
+    }
+
+    .floor-shadow {
+      position: absolute;
+      bottom: 8px;
+      width: 78px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(20, 20, 19, 0.12);
+      pointer-events: none;
+    }
+
+    .char-sprite {
+      position: relative;
+      z-index: 2;
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .char-card:hover .char-sprite {
+      transform: scale(1.04);
+    }
+
+    .mood-sad .char-sprite {
+      filter: saturate(0.75) brightness(0.95);
+    }
+
+    .fx-overlay {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: var(--text-heading);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-id {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .vip-mark {
+      color: #D97706;
+    }
+
+    .card-role {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .card-bio {
+      font-size: var(--text-sm);
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .card-metrics {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card-metrics strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Profile inspection dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 19, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 8px 8px 0 var(--ink);
+      max-width: 540px;
+      width: 100%;
+      padding: 22px 24px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .modal-sprite {
+      width: 110px;
+      height: 150px;
+      flex-shrink: 0;
+    }
+
+    .modal-sprite .sprite-stage {
+      border-bottom: none;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+    }
+
+    .close-btn {
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .like-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: var(--text-sm);
+    }
+
+    .like-row:last-child { border-bottom: none; }
+
+    .status-match { color: #15803D; font-weight: 700; }
+    .status-miss { color: var(--muted); }
+
+    @media (max-width: 980px) {
+      .specials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner, .main { padding-left: 16px; padding-right: 16px; }
+      .specials-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .char-card, .char-sprite, .segmented label { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <h1 class="brand-title">Cast &amp; Character Studio</h1>
+          <nav class="nav-tabs" aria-label="Studio views" style="display:inline-flex;background:var(--bg-subtle);border:1.5px solid var(--ink);border-radius:10px;padding:3px;gap:2px;">
+            <a href="/" style="text-decoration:none;font-size:var(--text-sm);font-weight:700;color:var(--muted);padding:5px 14px;border-radius:7px;">Play game</a>
+            <a href="/roster" style="text-decoration:none;font-size:var(--text-sm);font-weight:700;color:var(--ink);background:var(--bg-surface);padding:5px 14px;border-radius:7px;box-shadow:0 1px 2px rgba(0,0,0,0.08);">Roster</a>
+            <a href="/animations" style="text-decoration:none;font-size:var(--text-sm);font-weight:700;color:var(--muted);padding:5px 14px;border-radius:7px;">Animation stage</a>
+          </nav>
+        </div>
+        <p class="brand-sub" id="wave-summary">Loading real Columbia Speed Dating participants...</p>
+      </div>
+      <div class="controls">
+        <select id="wave-select" aria-label="Select speed dating wave"></select>
+        <select id="expr-select" aria-label="Select character mood">
+          <option value="happy">Mood: Happy</option>
+          <option value="blushing">Mood: Blushing</option>
+          <option value="panicked">Mood: Panicked</option>
+          <option value="angry">Mood: Rage-Quit</option>
+          <option value="sad">Mood: Sad</option>
+        </select>
+        <div class="segmented" role="radiogroup" aria-label="Filter characters">
+          <label><input type="radio" name="filter" value="all" checked /><span>All</span></label>
+          <label><input type="radio" name="filter" value="star" /><span>Stars</span></label>
+          <label><input type="radio" name="filter" value="M" /><span>Men</span></label>
+          <label><input type="radio" name="filter" value="F" /><span>Women</span></label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section aria-labelledby="specials-heading">
+      <div class="section-head">
+        <h2 id="specials-heading">Core game cast</h2>
+        <span class="section-meta">4 special roles</span>
+      </div>
+      <div id="specials-grid" class="specials-grid"></div>
+    </section>
+
+    <section aria-labelledby="roster-heading">
+      <div class="section-head">
+        <h2 id="roster-heading">Speed dating guests</h2>
+        <span class="section-meta" id="roster-count">0 characters</span>
+      </div>
+      <div id="roster-grid" class="roster-grid"></div>
+    </section>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal" id="modal-content" role="dialog" aria-modal="true" aria-label="Participant profile"></div>
+  </div>
+
+  <script src="/static/character_renderer.js"></script>
+  <script>
+    let currentCharacters = [];
+    let currentFilter = "all";
+    let currentExpr = "happy";
+    let charById = {};
+
+    async function loadSpecials() {
+      const res = await fetch("/api/specials");
+      const specials = await res.json();
+      const grid = document.getElementById("specials-grid");
+      grid.innerHTML = specials.map(sp => `
+        <article class="char-card">
+          ${CharacterRenderer.renderSpecialSprite(sp, 185)}
+          <div class="card-body">
+            <div class="card-name-row">
+              <span class="card-name">${sp.name}</span>
+            </div>
+            <div class="card-role">${sp.role}</div>
+            <div class="card-bio">${sp.tagline}</div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function loadWavesList() {
+      const res = await fetch("/api/waves");
+      const waves = await res.json();
+      const sel = document.getElementById("wave-select");
+      sel.innerHTML = waves.map(w =>
+        `<option value="${w.wave}">Wave ${w.wave} (${w.men} Men, ${w.women} Women)</option>`
+      ).join("");
+      sel.value = "1";
+      await loadWave(1);
+    }
+
+    async function loadWave(waveNum) {
+      const res = await fetch(`/api/wave/${waveNum}`);
+      const data = await res.json();
+      currentCharacters = data.characters;
+      charById = {};
+      currentCharacters.forEach(c => { charById[c.iid] = c; });
+
+      const menN = currentCharacters.filter(c => c.gender === "M").length;
+      const womN = currentCharacters.filter(c => c.gender === "F").length;
+      const starN = currentCharacters.filter(c => c.is_star).length;
+      document.getElementById("wave-summary").textContent =
+        `Wave ${waveNum} · ${menN} Men, ${womN} Women · ${starN} Top-15% Stars from Columbia dataset`;
+      renderRoster();
+    }
+
+    function renderRoster() {
+      const filtered = currentCharacters.filter(c => {
+        if (currentFilter === "star") return c.is_star;
+        if (currentFilter === "M" || currentFilter === "F") return c.gender === currentFilter;
+        return true;
+      });
+      document.getElementById("roster-count").textContent = `${filtered.length} guests shown`;
+      const grid = document.getElementById("roster-grid");
+      grid.innerHTML = filtered.map(c => `
+        <article class="char-card ${c.is_star ? 'vip-card' : ''}" onclick="openProfile(${c.iid})">
+          ${CharacterRenderer.renderCharacterSprite(c, { height: 175, expression: currentExpr })}
+          <div class="card-body">
+            <div class="card-name-row">
+              <span class="card-name">${c.is_star ? '<span class="vip-mark">★</span> ' : ''}${c.name}</span>
+              <span class="card-id">#${c.iid}</span>
+            </div>
+            <div class="card-role">${c.age} yrs · ${c.field}</div>
+            <div class="card-bio">Loves ${c.top_hobbies.join(" &amp; ")}</div>
+            <div class="card-metrics">
+              <span>Attr <strong>${c.avg_attr}</strong></span>
+              <span>Likes <strong>${c.likes_received}</strong></span>
+              <span>Picky <strong>${c.pickiness}</strong></span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openProfile(iid) {
+      const c = charById[iid];
+      if (!c) return;
+      const outgoingEntries = Object.entries(c.outgoing || {});
+      const liked = outgoingEntries.filter(([, info]) => info.dec === 1);
+      const modal = document.getElementById("modal-content");
+      modal.innerHTML = `
+        <div class="modal-top">
+          <div class="modal-sprite">
+            ${CharacterRenderer.renderCharacterSprite(c, { height: 148, expression: currentExpr })}
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+              <h3>${c.is_star ? '★ ' : ''}${c.name} (#${c.iid})</h3>
+              <button class="close-btn" onclick="closeModal()">Close</button>
+            </div>
+            <p style="margin:6px 0 0;color:var(--muted);font-size:var(--text-sm)">${c.age} yrs · ${c.bio}</p>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:var(--text-sm)">Career: ${c.career}</p>
+            <div class="card-metrics" style="margin-top:12px">
+              <span>Accept rate <strong>${c.accept_rate}%</strong></span>
+              <span>Swiped yes <strong>${c.likes_given}/${c.dates_count}</strong></span>
+              <span>Likes in <strong>${c.likes_received}</strong></span>
+            </div>
+          </div>
+        </div>
+        <h3 style="margin-top:16px;font-size:var(--text-body)">Swiped right on ${liked.length} participants</h3>
+        <div style="margin-top:6px">
+          ${liked.length === 0 ? '<p style="color:var(--muted)">Swiped no on everyone in this wave.</p>' : liked.map(([pid, info]) => {
+            const target = charById[Number(pid)];
+            const tName = target ? `${target.name} (#${pid})` : `Guest #${pid}`;
+            const status = info.match === 1
+              ? '<span class="status-match">Mutual match</span>'
+              : '<span class="status-miss">Unrequited</span>';
+            return `<div class="like-row">
+              <span>${tName} · Attr ${info.attr}, Shared ${info.shar}</span>
+              ${status}
+            </div>`;
+          }).join("")}
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modal-backdrop") closeModal();
+    });
+    document.getElementById("wave-select").addEventListener("change", (e) => loadWave(e.target.value));
+    document.getElementById("expr-select").addEventListener("change", (e) => {
+      currentExpr = e.target.value;
+      renderRoster();
+    });
+    document.querySelectorAll('input[name="filter"]').forEach(radio => {
+      radio.addEventListener("change", (e) => {
+        currentFilter = e.target.value;
+        renderRoster();
+      });
+    });
+
+    loadSpecials();
+    loadWavesList();
+  </script>
+</body>
+</html>

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animation Stage — Hypergamy Dating Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #FAF6F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3ECE1;
+      --ink: #141413;
+      --muted: #57534E;
+      --coral: #C94C38;
+      --gold: #F2B448;
+      --green: #16A34A;
+      --hairline: rgba(20, 20, 19, 0.12);
+
+      --text-heading: 1.125rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      font-size: var(--text-body);
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg-page);
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, h3 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      background: rgba(250, 246, 240, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .nav-tabs a,
+    .scene-switch button {
+      text-decoration: none;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-tabs a.active,
+    .scene-switch button.active {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, .btn {
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    .btn {
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+    }
+
+    .btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn-primary {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .btn-dark {
+      background: #1E293B;
+      color: var(--gold);
+    }
+
+    .btn-dark.is-on {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 28px 40px;
+    }
+
+    /* Stage Playfield */
+    .stage-shell {
+      position: relative;
+      isolation: isolate;
+      background: var(--bg-surface);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 var(--ink);
+      overflow: hidden;
+    }
+
+    .stage-floor {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1376 / 768;
+      background-color: #2B1D19;
+      background-position: center;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .stage-backdrop-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0);
+      pointer-events: none;
+      transition: background-color 220ms ease;
+      z-index: 6;
+    }
+
+    .stage-floor.xray-mode .stage-backdrop-dim {
+      background: rgba(15, 23, 42, 0.78);
+    }
+
+    .table-fg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+
+    .stage-floor.xray-mode .table-fg-layer {
+      opacity: 0.16;
+    }
+
+    .stage-floor.xray-mode .actor-label {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-color: #64748B;
+    }
+
+    .fx-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 680;
+    }
+
+    /* Positioned Actor Elements */
+    .actor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 260ms ease;
+    }
+
+    .actor-shadow {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 78px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(20, 20, 19, 0.24);
+      transition: opacity 180ms ease;
+    }
+
+    .actor.is-seated .actor-shadow {
+      opacity: 0;
+    }
+
+    .actor-vip-aura {
+      position: absolute;
+      left: 0;
+      top: calc(-0.55 * var(--actor-h, 196px));
+      width: 150px;
+      height: 150px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.48) 0%, rgba(250, 204, 21, 0) 70%);
+      pointer-events: none;
+    }
+
+    .actor-body {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+    }
+
+    .actor-body img {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      display: block;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+      transition: filter 140ms ease;
+    }
+
+    .actor:hover .actor-body img {
+      filter: drop-shadow(0 0 7px rgba(201, 76, 56, 0.55));
+    }
+
+    .actor:not(.is-walking) .actor-body img {
+      animation: idleBreathe 2.4s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    .actor.is-selected .actor-shadow {
+      background: rgba(201, 76, 56, 0.36);
+      box-shadow: 0 0 0 3px var(--coral);
+    }
+
+    .actor-label {
+      position: absolute;
+      left: 0;
+      top: 8px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      padding: 1px 8px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.18);
+    }
+
+    .actor-fx {
+      position: absolute;
+      left: 0;
+      top: calc(-1 * var(--actor-h, 125px) - 22px);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .mood-badge {
+      display: inline-block;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mood-badge.heart { background: #FFF1F2; color: #E11D48; }
+    .mood-badge.sweat { background: #E0F2FE; color: #0284C7; }
+    .mood-badge.storm { background: #334155; color: #FACC15; }
+    .mood-badge.gloom { background: #F1F5F9; color: #475569; }
+
+    .actor:not(.is-walking).mood-panicked .actor-body img {
+      animation: panicJitter 0.16s infinite alternate !important;
+    }
+
+    .actor:not(.is-walking).mood-angry .actor-body img {
+      animation: panicJitter 0.12s infinite alternate !important;
+    }
+
+    .mood-sad .actor-body img {
+      filter: saturate(0.72) brightness(0.92);
+    }
+
+    .float-particle {
+      position: absolute;
+      top: -8px;
+      font-size: 18px;
+      font-weight: 700;
+      animation: floatUp 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .comic-pop {
+      position: absolute;
+      left: 0;
+      top: calc(-1 * var(--actor-h, 125px) - 48px);
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 12px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 3px 3px 0 var(--ink);
+      animation: popUp 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 60;
+    }
+
+    .comic-pop.tone-red { background: #FEE2E2; color: #DC2626; }
+    .comic-pop.tone-green { background: #DCFCE7; color: #15803D; }
+
+    /* Action Bar below stage */
+    .stage-bar {
+      background: var(--bg-subtle);
+      border-top: 2px solid var(--ink);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-line {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .status-line strong { color: var(--ink); }
+
+    @keyframes idleBreathe {
+      0%, 100% { transform: translateX(-50%) scaleY(1); }
+      50% { transform: translateX(-50%) scaleY(1.03) scaleX(0.988); }
+    }
+
+    @keyframes panicJitter {
+      0% { transform: translateX(-50%) translateX(-2px); }
+      100% { transform: translateX(-50%) translateX(2px); }
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-42px) scale(1.2); }
+    }
+
+    @keyframes popUp {
+      0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.75); }
+      18% { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(1.06); }
+      80% { opacity: 1; transform: translateX(-50%) translateY(-10px) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-22px) scale(0.95); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .actor:not(.is-walking) .actor-body img,
+      .actor.mood-panicked .actor-body img,
+      .actor.mood-angry .actor-body img { animation: none !important; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner, .main { padding-left: 14px; padding-right: 14px; }
+      .actor-shadow { width: 30px; height: 8px; }
+      .actor-vip-aura { width: 64px; height: 64px; }
+      .actor-label {
+        top: 3px;
+        font-size: 10px;
+        padding: 0 5px;
+        border-width: 1px;
+      }
+      .mood-badge { font-size: 10px; padding: 1px 5px; }
+      .comic-pop { font-size: 11px; padding: 2px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <h1 class="brand-title">Matchmaker vs. Saboteur</h1>
+        <nav class="nav-tabs" aria-label="Studio views">
+          <a href="/">Play game</a>
+          <a href="/roster">Roster</a>
+          <a href="/animations" class="active">Animation stage</a>
+        </nav>
+      </div>
+      <div class="controls">
+        <select id="mood-select" aria-label="Test mood on selected character">
+          <option value="happy">Selected mood: Happy</option>
+          <option value="blushing">Selected mood: Blushing</option>
+          <option value="panicked">Selected mood: Panicked</option>
+          <option value="angry">Selected mood: Rage-Quit</option>
+          <option value="sad">Selected mood: Sad</option>
+        </select>
+        <button id="xray-btn" class="btn btn-dark" type="button">Graph X-Ray</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="stage-shell">
+      <div id="stage-floor" class="stage-floor" title="Click anywhere on the floor to walk the selected character there">
+        <div class="stage-backdrop-dim"></div>
+        <img id="table-fg-layer" class="table-fg-layer" src="/static/backgrounds/cafe_tables_fg.png" alt="" draggable="false" />
+        <svg id="fx-svg" class="fx-svg"></svg>
+      </div>
+
+      <div class="stage-bar">
+        <div class="action-group">
+          <button class="btn btn-primary" type="button" onclick="playMatchmakerSwoop()">Matchmaker swoop</button>
+          <button class="btn" type="button" onclick="playSaboteurSnip()">Saboteur snip</button>
+          <button class="btn" type="button" onclick="playRageQuit()">Rage-quit sprint</button>
+          <button class="btn" type="button" onclick="playRandomStroll()">Walk around</button>
+          <button class="btn" type="button" onclick="resetStage()">Reset</button>
+        </div>
+        <div class="status-line" id="status-line">
+          Click any character, then click anywhere on the floor to watch leg-cycle walking.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/animator.js?v=2"></script>
+  <script>
+    const floor = document.getElementById("stage-floor");
+    const tableFg = document.getElementById("table-fg-layer");
+    const fxSvg = document.getElementById("fx-svg");
+    const statusLine = document.getElementById("status-line");
+    const moodSelect = document.getElementById("mood-select");
+    const xrayBtn = document.getElementById("xray-btn");
+
+    const LEO_WALK = [
+      "/static/sprites/anim/leo_walk_0.png",
+      "/static/sprites/anim/leo_walk_1.png",
+      "/static/sprites/anim/leo_walk_2.png",
+      "/static/sprites/anim/leo_walk_3.png",
+    ];
+    const SAM_RUN = [
+      "/static/sprites/anim/sam_run_0.png",
+      "/static/sprites/anim/sam_run_1.png",
+      "/static/sprites/anim/sam_run_2.png",
+      "/static/sprites/anim/sam_run_3.png",
+    ];
+    const MAYA_WALK = [
+      "/static/sprites/anim/maya_walk_0.png",
+      "/static/sprites/anim/maya_walk_1.png",
+      "/static/sprites/anim/maya_walk_2.png",
+      "/static/sprites/anim/maya_walk_3.png",
+    ];
+    const ARIA_SWOOP = [
+      "/static/sprites/anim/aria_swoop_0.png",
+      "/static/sprites/anim/aria_swoop_1.png",
+    ];
+    const VEX_SNIP = [
+      "/static/sprites/anim/vex_snip_0.png",
+      "/static/sprites/anim/vex_snip_1.png",
+    ];
+    const MAX_WALK = [
+      "/static/sprites/anim/max_walk_0.png",
+      "/static/sprites/anim/max_walk_1.png",
+      "/static/sprites/anim/max_walk_2.png",
+      "/static/sprites/anim/max_walk_3.png",
+    ];
+    const CHLOE_WALK = [
+      "/static/sprites/anim/chloe_walk_0.png",
+      "/static/sprites/anim/chloe_walk_1.png",
+      "/static/sprites/anim/chloe_walk_2.png",
+      "/static/sprites/anim/chloe_walk_3.png",
+    ];
+    const AVA_WALK = [
+      "/static/sprites/anim/ava_walk_0.png",
+      "/static/sprites/anim/ava_walk_1.png",
+      "/static/sprites/anim/ava_walk_2.png",
+      "/static/sprites/anim/ava_walk_3.png",
+    ];
+
+    // Normalized [0..1] positions matched directly to the 1376x768 background art & chair cushions
+    const SCENES = {
+      cafe: {
+        bgUrl: "/static/backgrounds/bg_matchmaker_cafe.jpg",
+        cast: [
+          { id: "aria", name: "Aria", spriteUrl: "/static/sprites/special_matchmaker.png", walkFrames: ARIA_SWOOP, actionFrames: ARIA_SWOOP, hover: true, nx: 0.30, ny: 0.44, height: 206, animHeight: 198, facing: 1, mood: "happy" },
+          { id: "vex", name: "Vex", spriteUrl: "/static/sprites/special_saboteur.png", walkFrames: [VEX_SNIP[0]], actionFrames: VEX_SNIP, nx: 0.68, ny: 0.43, height: 192, animHeight: 170, facing: -1, mood: "happy" },
+          { id: "leo", name: "Leo", spriteUrl: "/static/sprites/man_reg_1.png", seatedSpriteUrl: "/static/sprites/anim/leo_sit.png", walkFrames: LEO_WALK, nx: 0.31, ny: 0.85, height: 204, animHeight: 202, seatedHeight: 192, facing: 1, mood: "happy" },
+          { id: "maya", name: "Maya", spriteUrl: "/static/sprites/woman_reg_0.png", seatedSpriteUrl: "/static/sprites/anim/maya_sit.png", walkFrames: MAYA_WALK, nx: 0.65, ny: 0.85, height: 200, animHeight: 200, seatedHeight: 186, facing: -1, mood: "sad" },
+          { id: "max", name: "Max", spriteUrl: "/static/sprites/man_reg_0.png", seatedSpriteUrl: "/static/sprites/anim/max_sit.png", walkFrames: MAX_WALK, nx: 0.128, ny: 0.665, height: 202, animHeight: 200, seatedHeight: 190, startSeated: true, facing: 1, mood: "happy" },
+          { id: "sam", name: "Sam", spriteUrl: "/static/sprites/man_reg_2.png", seatedSpriteUrl: "/static/sprites/anim/sam_sit.png", walkFrames: SAM_RUN, runFrames: SAM_RUN, nx: 0.72, ny: 0.88, height: 202, animHeight: 196, seatedHeight: 190, facing: 1, mood: "panicked" },
+          { id: "chloe", name: "Chloe", spriteUrl: "/static/sprites/woman_star_0.png", seatedSpriteUrl: "/static/sprites/anim/chloe_sit.png", walkFrames: CHLOE_WALK, nx: 0.876, ny: 0.668, height: 210, animHeight: 208, seatedHeight: 192, startSeated: true, facing: -1, isStar: true, mood: "happy" },
+          { id: "ava", name: "Ava", spriteUrl: "/static/sprites/woman_star_1.png", seatedSpriteUrl: "/static/sprites/anim/ava_sit.png?v=2", walkFrames: AVA_WALK, nx: 0.270, ny: 0.662, height: 210, animHeight: 208, seatedHeight: 192, startSeated: true, facing: -1, isStar: true, mood: "happy" },
+        ],
+      },
+    };
+
+    const currentScene = "cafe";
+    let actors = {};
+    let selectedId = "leo";
+    let isBusy = false;
+    let sceneEpoch = 0;
+    let activeLines = [];
+    let xrayOn = false;
+
+    function normPt(nx, ny) {
+      return [
+        Math.round(nx * floor.clientWidth),
+        Math.round(ny * floor.clientHeight),
+      ];
+    }
+
+    function actorScale() {
+      return floor.clientWidth / 1240;
+    }
+
+    function buildStage() {
+      sceneEpoch += 1;
+      isBusy = false;
+      Object.values(actors).forEach(a => a.destroy());
+      actors = {};
+      activeLines = [];
+
+      const scene = SCENES[currentScene];
+      floor.style.backgroundImage = `url('${scene.bgUrl}')`;
+      tableFg.style.zIndex = String(Math.round(floor.clientHeight * 0.765));
+      const scale = actorScale();
+
+      scene.cast.forEach(cfg => {
+        const [px, py] = normPt(cfg.nx, cfg.ny);
+        const h = Math.max(58, Math.round(cfg.height * scale));
+        const ah = Math.max(56, Math.round((cfg.animHeight || cfg.height) * scale));
+        const sh = Math.max(52, Math.round((cfg.seatedHeight || Math.round(cfg.height * 0.9)) * scale));
+        const actor = new StageAnimator.StageActor(floor, {
+          ...cfg,
+          x: px,
+          y: py,
+          height: h,
+          animHeight: ah,
+          seatedHeight: sh,
+        });
+        if (cfg.startSeated) {
+          actor.setSeated(true, cfg.facing);
+        }
+        actor.el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectActor(actor.id);
+        });
+        actors[actor.id] = actor;
+      });
+
+      selectActor(actors.leo ? "leo" : Object.keys(actors)[0]);
+    }
+
+    function selectActor(id) {
+      selectedId = id;
+      Object.values(actors).forEach(a => a.setSelected(a.id === id));
+      const a = actors[id];
+      if (a) {
+        moodSelect.value = a.mood === "neutral" ? "happy" : a.mood;
+        statusLine.innerHTML = `Selected <strong>${a.name}</strong>. Click anywhere on the floor to animate walking there, or test a scene preset.`;
+      }
+    }
+
+    floor.addEventListener("click", (e) => {
+      const rect = floor.getBoundingClientRect();
+      const tx = Math.max(rect.width * 0.06, Math.min(rect.width * 0.94, e.clientX - rect.left));
+      const ty = Math.max(rect.height * 0.28, Math.min(rect.height * 0.94, e.clientY - rect.top));
+      const actor = actors[selectedId];
+      if (actor) {
+        actor.setVisible(true);
+        const runFast = actor.id === "sam" && actor.mood === "angry";
+        actor.moveTo(tx, ty, runFast ? 620 : 820, { run: runFast });
+      }
+    });
+
+    moodSelect.addEventListener("change", (e) => {
+      const actor = actors[selectedId];
+      if (actor) actor.setMood(e.target.value);
+    });
+
+    xrayBtn.addEventListener("click", () => {
+      xrayOn = !xrayOn;
+      floor.classList.toggle("xray-mode", xrayOn);
+      xrayBtn.classList.toggle("is-on", xrayOn);
+      statusLine.innerHTML = xrayOn
+        ? "<strong>Graph X-Ray ON:</strong> Showing hypergamy bipartite bottleneck over the live actors."
+        : "<strong>Graph X-Ray OFF:</strong> Back to full stage view.";
+    });
+
+    function renderSvgLoop() {
+      const w = floor.clientWidth;
+      const h = floor.clientHeight;
+      const scale = actorScale();
+      let svgHtml = "";
+
+      const drawLines = [...activeLines];
+      if (xrayOn) {
+        drawLines.push(
+          { fromActor: actors.leo, toActor: actors.chloe, color: "#38BDF8", dashed: false },
+          { fromActor: actors.max, toActor: actors.chloe, color: "#F43F5E", dashed: true },
+          { fromActor: actors.sam, toActor: actors.chloe, color: "#F43F5E", dashed: true },
+          { fromActor: actors.sam, toActor: actors.ava, color: "#F43F5E", dashed: true },
+          { fromActor: actors.leo, toActor: actors.maya, color: "#A855F7", dashed: true }
+        );
+      }
+
+      const midYOff = Math.round(92 * scale);
+      const curveLift = Math.round(42 * scale);
+      drawLines.forEach(line => {
+        if (!line.fromActor || !line.toActor) return;
+        const x1 = line.fromActor.x;
+        const y1 = line.fromActor.y - midYOff;
+        const x2 = line.toActor.x;
+        const y2 = line.toActor.y - midYOff;
+        const cx = (x1 + x2) / 2;
+        const cy = Math.min(y1, y2) - curveLift;
+        const dash = line.dashed ? 'stroke-dasharray="7 6"' : "";
+        svgHtml += `<path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}"
+                          fill="none" stroke="${line.color}" stroke-width="${Math.max(2, 3.5 * scale)}" stroke-linecap="round" ${dash}/>`;
+      });
+
+      if (xrayOn && actors.chloe && actors.ava) {
+        const padX = Math.round(70 * scale);
+        const topOff = Math.round(205 * scale);
+        const botOff = Math.round(44 * scale);
+        const bx = Math.max(8, Math.min(actors.chloe.x, actors.ava.x) - padX);
+        const by = Math.max(24, Math.min(actors.chloe.y, actors.ava.y) - topOff);
+        const bw = Math.min(w - bx - 8, Math.abs(actors.chloe.x - actors.ava.x) + padX * 2);
+        const bh = Math.max(actors.chloe.y, actors.ava.y) + botOff - by;
+        const labelSize = Math.max(10, Math.round(13 * scale));
+        svgHtml += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="12"
+                          fill="rgba(250, 204, 21, 0.12)" stroke="#FACC15" stroke-width="2.5" stroke-dasharray="6 5"/>
+                    <text x="${bx + 8}" y="${by - 6}" fill="#FACC15" font-size="${labelSize}" font-weight="700">Popular Pool N(S*)</text>`;
+      }
+
+      fxSvg.innerHTML = svgHtml;
+      requestAnimationFrame(renderSvgLoop);
+    }
+
+    async function playMatchmakerSwoop() {
+      if (isBusy) return;
+      isBusy = true;
+      const epoch = sceneEpoch;
+      statusLine.innerHTML = "<strong>Aria swoops</strong> with flapping wings while <strong>Leo & Maya</strong> walk to the candlelit table!";
+      const { aria, leo, maya } = actors;
+
+      const [ax1, ay1] = normPt(0.32, 0.56);
+      const [ax2, ay2] = normPt(0.50, 0.45);
+      const [lx, ly] = normPt(0.425, 0.728);
+      const [mx, my] = normPt(0.576, 0.728);
+
+      await aria.moveTo(ax1, ay1, 640, { useAction: true, frameMs: 170 });
+      if (epoch !== sceneEpoch) return;
+      aria.popText("Let's pair up!", "green");
+
+      await Promise.all([
+        aria.moveTo(ax2, ay2, 780, { useAction: true, frameMs: 170 }),
+        leo.moveTo(lx, ly, 860, { frameMs: 115 }),
+        maya.moveTo(mx, my, 860, { frameMs: 115 }),
+      ]);
+      if (epoch !== sceneEpoch) return;
+
+      leo.setSeated(true, 1);
+      maya.setSeated(true, -1);
+      activeLines = [{ id: "leo-maya", fromActor: leo, toActor: maya, color: "#FB7185", dashed: false }];
+      leo.setMood("blushing");
+      maya.setMood("blushing");
+      leo.popText("Matched!", "green");
+      isBusy = false;
+    }
+
+    async function playSaboteurSnip() {
+      if (isBusy) return;
+      isBusy = true;
+      const epoch = sceneEpoch;
+      statusLine.innerHTML = "<strong>Saboteur Vex</strong> crouches in and snaps giant scissors open and shut!";
+      const { vex, leo, maya } = actors;
+
+      if (activeLines.length === 0) {
+        activeLines = [{ id: "leo-maya", fromActor: leo, toActor: maya, color: "#FB7185", dashed: false }];
+      }
+      const midX = (leo.x + maya.x) / 2;
+      const midY = (leo.y + maya.y) / 2 - Math.round(12 * actorScale());
+
+      await vex.moveTo(midX, midY, 640, { frameMs: 140 });
+      if (epoch !== sceneEpoch) return;
+
+      vex.popText("✂ SNIP!", "red");
+      await vex.playAction("action", { loops: 3, frameMs: 145 });
+      if (epoch !== sceneEpoch) return;
+
+      activeLines = [];
+      leo.setMood("panicked");
+      maya.setMood("sad");
+      leo.shake(5, 320);
+      isBusy = false;
+    }
+
+    async function playRageQuit() {
+      if (isBusy) return;
+      isBusy = true;
+      const epoch = sceneEpoch;
+      const { sam } = actors;
+
+      sam.setVisible(true);
+      const [sxStart, syStart] = normPt(0.71, 0.87);
+      const [sxDoor, syDoor] = normPt(0.06, 0.86);
+      await sam.moveTo(sxStart, syStart, 220);
+      if (epoch !== sceneEpoch) return;
+
+      sam.setMood("angry");
+      sam.popText("★☆☆☆☆ 0 matches!", "red");
+      sam.shake(6, 320);
+      statusLine.innerHTML = "<strong>Sam</strong> storms furiously out of the café in a 4-frame sprint!";
+
+      await new Promise(r => setTimeout(r, 340));
+      if (epoch !== sceneEpoch) return;
+
+      await sam.moveTo(sxDoor, syDoor, 860, { run: true, frameMs: 85 });
+      if (epoch !== sceneEpoch) return;
+      sam.setVisible(false);
+      isBusy = false;
+    }
+
+    async function playRandomStroll() {
+      if (isBusy) return;
+      isBusy = true;
+      const epoch = sceneEpoch;
+      statusLine.innerHTML = "All 8 characters stroll, sprint, and wing-swoop across the café with multi-frame animations.";
+      const movers = [actors.aria, actors.leo, actors.maya, actors.max, actors.sam, actors.chloe, actors.ava, actors.vex].filter(Boolean);
+      await Promise.all(movers.map((a, idx) => {
+        a.setVisible(true);
+        const nx = 0.16 + Math.random() * 0.68;
+        const ny = (a.id === "aria" ? 0.35 : 0.56) + Math.random() * 0.32;
+        const [tx, ty] = normPt(nx, ny);
+        const run = a.id === "sam";
+        const useAction = a.id === "aria";
+        return a.moveTo(tx, ty, 900 + idx * 90, { run, useAction });
+      }));
+      if (epoch === sceneEpoch) isBusy = false;
+    }
+
+    function resetStage() {
+      buildStage();
+      statusLine.innerHTML = "Stage reset. Click any character or test any animated preset.";
+    }
+
+    buildStage();
+    renderSvgLoop();
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!isBusy) buildStage();
+      }, 120);
+    });
+  </script>
+</body>
+</html>
