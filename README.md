@@ -130,22 +130,37 @@ After every date, the active character's rating and chemistry with that partner 
 
 ### How to Install / Run
 
-This project runs completely offline using only the **Python 3 standard library** (`http.server`, `csv`, `json`, `collections`). No `pip` or `npm` packages are needed.
+#### Prerequisites
+- **Python 3.8 or newer** (check with `python --version` or `python3 --version`)
+- **No external packages needed.** Everything runs offline using only Python's built-in standard library (`http.server`, `csv`, `json`, `collections`). You do not need to run `pip install` or `npm install`.
 
-#### 1. Clone the repository
+#### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/khumaidysyafiq/FinalProject-GraphTheory.git
 cd FinalProject-GraphTheory
 ```
 
-#### 2. Run the server
+#### Step 2: Start the local server
 
+On Windows:
 ```bash
 python app.py
 ```
 
-#### 3. Open in your browser
+On macOS / Linux:
+```bash
+python3 app.py
+```
+
+You should see:
+```text
+Loading Columbia Speed Dating dataset...
+Ready! Loaded 21 waves.
+Cafe Matchmaker running at http://127.0.0.1:8000
+```
+
+#### Step 3: Open the game in your browser
 
 Go to **http://127.0.0.1:8000/**
 
@@ -155,11 +170,20 @@ Go to **http://127.0.0.1:8000/**
 | `/roster` | **Columbia Roster** (browse all 21 waves from the CSV) |
 | `/animations` | **Animation Studio** (preview character walk and sit sprites) |
 
-To test the graph engine directly in the terminal:
+#### Step 4: How to play
+1. Pick an unmatched character (highlighted in amber in **Switch character**, or red on the **Match map**).
+2. Choose an opposite-gender partner in **Choose a girl / guy** (pick someone who shares hobbies or needs the smallest boost).
+3. Read their **Hobbies** strip above the 4 date conversation cards and pick the topic they actually like.
+4. Once your character gets a green match line, switch to the next unmatched single before your `8` Cafe Days run out.
+5. Use the dropdown in the top bar to switch modes (**Hypergamy**, **Reverse hypergamy**, **High-standards chaos**, or **Classic demo cast**) or click **New game** to load a fresh Columbia wave.
 
-```bash
-python -m engine.cafe_engine
-```
+#### Stopping the server & troubleshooting
+- **Stop the server:** Press `Ctrl + C` in the terminal.
+- **Port 8000 already in use:** Close any other program using port `8000`, or change `port = 8000` at the bottom of `app.py` to another port (like `8080`).
+- **Quick CLI test (without opening a browser):**
+  ```bash
+  python -m engine.cafe_engine
+  ```
 
 ---
 
