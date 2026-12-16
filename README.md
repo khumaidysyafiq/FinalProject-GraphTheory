@@ -118,9 +118,16 @@ We add a `SOURCE` connected to all 6 Guys (capacity `1`), connect Guys to compat
 
 #### 4. Hungarian Algorithm (`hungarian_max_weight_matching`)
 
-This answers: **"Which specific couples give the best total compatibility?"** (Quality).
+This answers: **"Which specific couples give the best total compatibility?"** (Quality / Maximum-Weight Matching).
 
-Using the $O(n^3)$ Kuhn-Munkres algorithm on an $n \times n$ matrix (prioritizing maximum couple count first, then highest total compatibility weight $w(i, j)$), it computes the **Hungarian score**. Players can toggle between **Ford-Fulkerson** and **Hungarian** on the Match map to compare the green matched pairs.
+While Ford-Fulkerson only counts how many couples can be formed, the Hungarian Algorithm (Kuhn-Munkres, $O(n^3)$) looks at every valid edge's compatibility weight $w(i, j)$ (both people's effective ratings plus shared hobbies) and picks the 1-to-1 pairings that give the highest total score across the whole cafe:
+
+- **Example:** Suppose two pairings both make `2` couples:
+  - **Option A:** `(Leo + Clara: 7.1)` + `(Sam + Ava: 7.4)` = **`14.5 pts`**
+  - **Option B:** `(Leo + Ava: 11.15)` + `(Sam + Clara: 8.2)` = **`19.35 pts`**
+  - Ford-Fulkerson treats both options equally (`2` couples), whereas the Hungarian Algorithm chooses **Option B** because `19.35 > 14.5`.
+
+In the game, it computes the **Hungarian score** on the right sidebar and lets players toggle between **Ford-Fulkerson** and **Hungarian** on the Match map to compare the optimal green couples.
 
 #### 5. Testimony Ripple Effect
 
