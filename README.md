@@ -85,19 +85,32 @@ In the CSV, participants voted Yes (`dec = 1`) or No (`dec = 0`) on their dates.
 
 The cafe is represented as a **weighted bipartite graph** $G = (A \cup B, E)$ in `engine/cafe_engine.py`, with 6 Guys on the left (Group $A$, sorted highest to lowest) and 6 Girls on the right (Group $B$, sorted highest to lowest).
 
-#### 1. Valid Match Edges
+#### 1. How a Match Is Determined (2-Step Pipeline)
 
-A gray line connects Guy $i$ and Girl $j$ only when **both** meet each other's minimum standard:
+**Step 1: Can they match at all? (Draws a gray line)**
+
+A valid edge between Guy $i$ and Girl $j$ exists if and only if **both** pass each other's minimum standard ($\theta$):
 
 ```math
 \text{Effective Standing}(i \to j) \ge \theta_j \quad \text{and} \quad \text{Effective Standing}(j \to i) \ge \theta_i
 ```
 
-Each valid edge also gets a compatibility weight based on both ratings and shared hobbies:
+If either side falls short, no edge is drawn and they cannot be paired.
+
+**Step 2: Who actually gets paired? (Turns gray lines into green couples)**
+
+Because each person can only date 1 partner at a time, the algorithms choose 1-to-1 couples from the valid gray lines:
+
+- **Ford-Fulkerson** picks the maximum number of couples (`X / 6`).
+- **Hungarian Algorithm** picks the maximum number of couples that also achieves the highest total compatibility weight $w(i, j)$.
+
+Each valid edge is scored by:
 
 ```math
 w(i, j) = \frac{\text{Effective Standing}(i \to j) + \text{Effective Standing}(j \to i)}{2} + 0.6 \times (\text{Shared Hobbies})
 ```
+
+**What $w(i, j)$ is used for:** $w(i, j)$ is the compatibility score (edge weight) of a valid couple. It is **not** used to decide whether a gray line exists (that is decided first by $\theta$). It is only used by the **Hungarian Algorithm** to rank valid couples and pick the 1-to-1 pairing with the highest total score across the whole cafe (shown as the **Hungarian score** on the right sidebar).
 
 #### 2. Hall's Marriage Theorem and Loneliness Deficit (`compute_hall_deficiency`)
 
